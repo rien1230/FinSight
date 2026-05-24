@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinSight Pro | AI-Powered Finance Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:           #060d1f;
+      --bg2:          #0a1628;
+      --glass:        rgba(255,255,255,0.04);
+      --glass-hover:  rgba(255,255,255,0.07);
+      --border:       rgba(255,255,255,0.08);
+      --text:         #f1f5f9;
+      --muted:        #94a3b8;
+      --dim:          #64748b;
+      --blue:         #3b82f6;
+      --blue-dim:     rgba(59,130,246,0.12);
+      --purple:       #8b5cf6;
+      --green:        #10b981;
+      --red:          #ef4444;
+      --amber:        #f59e0b;
+      --teal:         #14b8a6;
+      --r:            12px;
+      --r-lg:         18px;
+      --shadow:       0 8px 40px rgba(0,0,0,0.55);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Utilities ─────────────────────────────────────── */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #fff 30%, #94a3b8 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .accent-text {
+      background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ── Animations ─────────────────────────────────────── */
+    @keyframes fadeUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+    @keyframes float    { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+    @keyframes pulseDot { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+
+    .hero-content  { animation: fadeUp .7s ease both; }
+    .hero-visual   { animation: fadeUp .7s .15s ease both; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .d1 { transition-delay:.08s; }
+    .d2 { transition-delay:.16s; }
+    .d3 { transition-delay:.24s; }
+    .d4 { transition-delay:.32s; }
+    .d5 { transition-delay:.40s; }
+
+    /* ── Buttons ─────────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; padding: 10px 20px; border-radius: 9px;
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      cursor: pointer; border: none; white-space: nowrap;
+      transition: all .2s ease; line-height: 1; font-family: inherit;
+    }
+    .btn-lg { padding: 13px 26px; font-size: 15px; border-radius: 11px; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(59,130,246,.38);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #60a5fa, #3b82f6);
+      box-shadow: 0 6px 26px rgba(59,130,246,.55);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--glass);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--glass-hover);
+      border-color: rgba(255,255,255,.15);
+      transform: translateY(-1px);
+    }
+
+    /* ── Navbar ──────────────────────────────────────────── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 16px 0;
+      transition: background .3s ease, border-color .3s ease;
+    }
+    .navbar.scrolled {
+      background: rgba(6,13,31,.88);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 32px;
+    }
+    .nav-logo {
+      display: flex; align-items: center; gap: 10px;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .logo-mark {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border-radius: 8px; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 13px; color: #fff; letter-spacing: -.5px;
+    }
+    .logo-name { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: -.3px; }
+    .logo-name span { color: var(--blue); }
+
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a {
+      color: var(--muted); text-decoration: none; font-size: 14px;
+      font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+
+    .nav-toggle {
+      display: none; background: none; border: 1px solid var(--border);
+      color: var(--text); padding: 8px; border-radius: 8px; cursor: pointer;
+    }
+
+    /* ── Hero ────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center;
+      position: relative; overflow: hidden; padding: 120px 0 90px;
+    }
+    /* Dot-grid background */
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image: radial-gradient(circle at 1px 1px, rgba(255,255,255,0.055) 1px, transparent 0);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    /* Blue radial glow */
+    .hero-glow {
+      position: absolute; top: -10%; left: 50%; transform: translateX(-50%);
+      width: 900px; height: 600px;
+      background: radial-gradient(ellipse, rgba(59,130,246,.14) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    .hero-inner {
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; position: relative; z-index: 1;
+      max-width: 760px; margin: 0 auto;
+    }
+    .hero-desc { margin-left: auto; margin-right: auto; }
+    .hero-trust { justify-content: center; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px;
+      background: var(--blue-dim); border: 1px solid rgba(59,130,246,.25);
+      border-radius: 100px; font-size: 12px; font-weight: 600; color: #93c5fd;
+      margin-bottom: 24px; letter-spacing: .3px;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; background: var(--blue);
+      border-radius: 50%; animation: pulseDot 2s infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(34px, 4.8vw, 56px); font-weight: 800;
+      line-height: 1.08; letter-spacing: -1.5px; margin-bottom: 20px;
+    }
+    .hero-desc {
+      font-size: 17px; color: var(--muted); line-height: 1.75;
+      margin-bottom: 34px; max-width: 460px;
+    }
+    .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 44px; }
+
+    .hero-trust { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .trust-item {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 12.5px; color: var(--dim);
+    }
+    .trust-check { color: var(--green); }
+
+    /* ── Dashboard Mockup ────────────────────────────────── */
+    .mockup-float { animation: float 5.5s ease-in-out infinite; }
+
+    .mockup-window {
+      background: rgba(10,22,40,.92);
+      border: 1px solid rgba(255,255,255,.1); border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 28px 80px rgba(0,0,0,.65), 0 0 0 1px rgba(255,255,255,.04),
+                  inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    .mw-titlebar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 14px;
+      background: rgba(255,255,255,.025); border-bottom: 1px solid var(--border);
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span { width: 10px; height: 10px; border-radius: 50%; }
+    .win-dots span:nth-child(1) { background:#ff5f57; }
+    .win-dots span:nth-child(2) { background:#febc2e; }
+    .win-dots span:nth-child(3) { background:#28c840; }
+    .mw-title { font-size: 11.5px; color: var(--dim); font-weight: 500; }
+    .mw-live {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 10.5px; color: var(--green); font-weight: 600;
+    }
+    .live-dot {
+      width: 6px; height: 6px; background: var(--green);
+      border-radius: 50%; animation: pulseDot 1.6s infinite;
+    }
+
+    .mw-body { padding: 14px; }
+
+    .mw-metrics {
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .mmc {
+      background: rgba(255,255,255,.04); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px;
+    }
+    .mmc-lbl {
+      font-size: 9.5px; color: var(--dim); text-transform: uppercase;
+      letter-spacing: .6px; font-weight: 600; margin-bottom: 5px;
+    }
+    .mmc-val { font-size: 17px; font-weight: 700; letter-spacing: -.5px; }
+    .mmc-val.red   { color: var(--red); }
+    .mmc-val.green { color: var(--green); }
+    .mmc-sub { font-size: 9.5px; margin-top: 3px; font-weight: 500; }
+    .mmc-sub.pos   { color: var(--green); }
+    .mmc-sub.warn  { color: var(--amber); }
+
+    .mw-chart {
+      background: rgba(255,255,255,.02); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px; margin-bottom: 10px;
+    }
+    .chart-lbl {
+      font-size: 9.5px; color: var(--dim); font-weight: 600;
+      text-transform: uppercase; letter-spacing: .5px; margin-bottom: 9px;
+    }
+    .chart-bars {
+      display: flex; align-items: flex-end; gap: 4px; height: 60px;
+    }
+    .cb {
+      flex: 1; border-radius: 3px 3px 0 0;
+      background: rgba(59,130,246,.6); min-width: 4px;
+    }
+    .cb.danger { background: rgba(239,68,68,.7); }
+
+    .mw-alerts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .alert-row {
+      background: rgba(239,68,68,.07); border: 1px solid rgba(239,68,68,.18);
+      border-radius: 8px; padding: 8px 10px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .alert-name { font-size: 9.5px; color: var(--muted); font-weight: 500; }
+    .alert-score { font-size: 10px; font-weight: 700; color: var(--red); }
+
+    /* ── Shared section styles ───────────────────────────── */
+    section { padding: 96px 0; }
+
+    .sec-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 700; color: var(--blue);
+      text-transform: uppercase; letter-spacing: 1.6px; margin-bottom: 14px;
+    }
+    .sec-label::before {
+      content:''; display:block; width:14px; height:2px;
+      background: var(--blue); border-radius: 2px;
+    }
+    .sec-label.center { justify-content: center; }
+    .sec-label.center::before { display: none; }
+    .sec-label.center::after {
+      content:''; display:block; width:14px; height:2px;
+      background: var(--blue); border-radius: 2px;
+    }
+
+    .sec-title {
+      font-size: clamp(27px, 3.6vw, 42px); font-weight: 800;
+      letter-spacing: -1px; line-height: 1.14; margin-bottom: 14px;
+    }
+    .sec-desc { font-size: 16px; color: var(--muted); line-height: 1.75; max-width: 540px; }
+    .sec-header { margin-bottom: 60px; }
+    .sec-header.center { text-align: center; }
+    .sec-header.center .sec-desc { margin: 0 auto; }
+
+    /* ── Dividers ─────────────────────────────────────────── */
+    .section-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    /* ── Problem ─────────────────────────────────────────── */
+    .problem { background: var(--bg2); }
+
+    .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+
+    .problem-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 30px; position: relative; overflow: hidden;
+    }
+    .problem-card::before {
+      content:''; position:absolute; top:0; left:0; right:0; height:2px;
+      background: linear-gradient(90deg, var(--red), var(--amber)); opacity:.7;
+    }
+    .p-icon {
+      width: 42px; height: 42px;
+      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.2);
+      border-radius: 10px; display: flex; align-items: center; justify-content: center;
+      margin-bottom: 18px; color: var(--red);
+    }
+    .p-heading { font-size: 17px; font-weight: 700; margin-bottom: 9px; letter-spacing: -.2px; }
+    .p-text    { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+
+    /* ── Solution ─────────────────────────────────────────── */
+    .solution-inner {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center;
+    }
+    .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 36px; }
+    .pillar {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 18px;
+      transition: border-color .2s, background .2s;
+    }
+    .pillar:hover { background: var(--glass-hover); border-color: rgba(59,130,246,.3); }
+    .pillar-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 11px;
+    }
+    .pillar-title { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
+    .pillar-desc  { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+
+    /* Transaction list panel */
+    .txn-panel {
+      background: rgba(10,22,40,.85); border: 1px solid rgba(255,255,255,.09);
+      border-radius: 16px; padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .txn-panel-hdr {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+    }
+    .txn-panel-title { font-size: 13.5px; font-weight: 600; }
+    .txn-badge {
+      padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600;
+      background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.25); color: var(--red);
+    }
+    .txn-list { display: flex; flex-direction: column; gap: 8px; }
+    .txn-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 13px; background: rgba(255,255,255,.03);
+      border: 1px solid var(--border); border-radius: 9px;
+    }
+    .txn-left { display: flex; align-items: center; gap: 10px; }
+    .txn-av {
+      width: 28px; height: 28px; border-radius: 7px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10.5px; font-weight: 700; flex-shrink: 0;
+    }
+    .txn-name { font-size: 12.5px; font-weight: 500; }
+    .txn-date { font-size: 11px; color: var(--dim); }
+    .txn-right { display: flex; align-items: center; gap: 8px; }
+    .txn-amt   { font-size: 13px; font-weight: 600; }
+    .txn-flag  {
+      padding: 3px 8px; border-radius: 4px; font-size: 10px;
+      font-weight: 700; text-transform: uppercase; letter-spacing: .4px;
+    }
+    .f-safe   { background:rgba(16,185,129,.1);  color:var(--green); }
+    .f-risk   { background:rgba(239,68,68,.1);   color:var(--red);   }
+    .f-review { background:rgba(245,158,11,.1);  color:var(--amber); }
+
+    /* ── Features ─────────────────────────────────────────── */
+    .features-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+
+    .feat-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 26px;
+      transition: border-color .25s, transform .25s, background .25s;
+    }
+    .feat-card:hover {
+      background: var(--glass-hover); border-color: rgba(59,130,246,.3);
+      transform: translateY(-4px); box-shadow: 0 18px 44px rgba(0,0,0,.4);
+    }
+    .feat-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+    }
+    .feat-title { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; letter-spacing:-.2px; }
+    .feat-desc  { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+    /* ── Demo ────────────────────────────────────────────── */
+    .demo { background: var(--bg2); }
+
+    .demo-inner {
+      display: grid; grid-template-columns: 1fr 1.45fr; gap: 72px; align-items: center;
+    }
+    .demo-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .stat-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 22px;
+      transition: border-color .2s;
+    }
+    .stat-card:hover { border-color: rgba(59,130,246,.3); }
+    .stat-lbl {
+      font-size: 11px; font-weight: 600; color: var(--dim);
+      text-transform: uppercase; letter-spacing: .9px; margin-bottom: 9px;
+    }
+    .stat-val {
+      font-size: 30px; font-weight: 800; letter-spacing: -1px;
+      line-height: 1; margin-bottom: 7px;
+    }
+    .stat-val.blue  { color: var(--blue);   }
+    .stat-val.red   { color: var(--red);    }
+    .stat-val.green { color: var(--green);  }
+    .stat-val.amber { color: var(--amber);  }
+    .stat-sub { font-size: 12.5px; color: var(--muted); }
+
+    /* SVG chart panel */
+    .chart-panel {
+      background: rgba(10,22,40,.85); border: 1px solid rgba(255,255,255,.08);
+      border-radius: 16px; padding: 22px; box-shadow: var(--shadow);
+    }
+    .cp-hdr {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;
+    }
+    .cp-title { font-size: 13.5px; font-weight: 600; }
+    .cp-period {
+      font-size: 11.5px; color: var(--dim); background: var(--glass);
+      padding: 4px 11px; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .cp-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);
+    }
+    .cp-note { font-size: 12px; color: var(--dim); }
+
+    /* ── Tech Stack ───────────────────────────────────────── */
+    .tech-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+
+    .tech-card {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 22px;
+      display: flex; align-items: flex-start; gap: 15px;
+      transition: border-color .2s, background .2s;
+    }
+    .tech-card:hover { background: var(--glass-hover); border-color: rgba(59,130,246,.25); }
+    .tech-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--blue-dim); border: 1px solid rgba(59,130,246,.2);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; color: var(--blue);
+    }
+    .tech-name { font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+    .tech-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+    /* ── Final CTA ────────────────────────────────────────── */
+    .final-cta { position: relative; overflow: hidden; text-align: center; }
+    .cta-glow {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 700px; height: 400px;
+      background: radial-gradient(ellipse, rgba(59,130,246,.1) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .cta-inner { position: relative; z-index: 1; }
+    .cta-title {
+      font-size: clamp(30px, 4.5vw, 50px); font-weight: 800;
+      letter-spacing: -1.5px; margin-bottom: 16px;
+    }
+    .cta-desc {
+      font-size: 16.5px; color: var(--muted); max-width: 460px;
+      margin: 0 auto 38px; line-height: 1.75;
+    }
+    .cta-actions { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Footer ──────────────────────────────────────────── */
+    .footer { border-top: 1px solid var(--border); padding: 30px 0; }
+    .footer-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px;
+    }
+    .footer-copy { font-size: 13px; color: var(--dim); margin-top: 5px; }
+    .footer-links { display: flex; gap: 22px; }
+    .footer-links a {
+      font-size: 13px; color: var(--dim); text-decoration: none; transition: color .2s;
+    }
+    .footer-links a:hover { color: var(--muted); }
+
+    /* ── Responsive ──────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+      .nav-links.open {
+        display: flex; flex-direction: column;
+        position: fixed; top: 60px; left: 0; right: 0;
+        background: rgba(6,13,31,.97); backdrop-filter: blur(20px);
+        padding: 24px 32px; gap: 20px;
+        border-bottom: 1px solid var(--border); z-index: 99;
+      }
+      .hero-inner    { grid-template-columns: 1fr; gap: 48px; text-align: center; }
+      .hero-ctas     { justify-content: center; }
+      .hero-trust    { justify-content: center; }
+      .hero-desc     { margin: 0 auto 34px; }
+      .problem-grid  { grid-template-columns: 1fr; }
+      .solution-inner { grid-template-columns: 1fr; gap: 48px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .demo-inner    { grid-template-columns: 1fr; gap: 48px; }
+      .tech-grid     { grid-template-columns: 1fr 1fr; }
+      .mw-alerts     { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 580px) {
+      section { padding: 72px 0; }
+      .features-grid { grid-template-columns: 1fr; }
+      .tech-grid     { grid-template-columns: 1fr; }
+      .demo-stats    { grid-template-columns: 1fr 1fr; }
+      .pillars       { grid-template-columns: 1fr; }
+      .footer-inner  { flex-direction: column; align-items: flex-start; }
+      .mw-metrics    { grid-template-columns: 1fr 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ NAVBAR ═══════════════════ -->
+<nav class="navbar" id="navbar">
+  <div class="container">
+    <div class="nav-inner">
+      <a href="#" class="nav-logo">
+        <span class="logo-name">FinSight <span>Pro</span></span>
+      </a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#demo">Demo</a></li>
+        <li><a href="#dashboard">Dashboard</a></li>
+        <li><a href="#about">About</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="dashboard.html" class="btn btn-primary">
+          Launch Dashboard
+        </a>
+        <button class="nav-toggle" id="nav-toggle" aria-label="Open menu">
+          <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
+            <rect width="18" height="1.5" rx=".75" fill="currentColor"/>
+            <rect y="6.25" width="18" height="1.5" rx=".75" fill="currentColor"/>
+            <rect y="12.5" width="18" height="1.5" rx=".75" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- Left: Copy -->
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span class="badge-dot"></span>
+          AI-Powered Finance Intelligence
+        </div>
+
+        <h1 class="hero-title">
+          <span class="gradient-text">Finance Insights,</span><br>
+          <span class="accent-text">Fraud Detection</span><br>
+          <span class="gradient-text">&amp; Spending Intelligence</span>
+        </h1>
+
+        <p class="hero-desc">
+          Upload your transaction data, detect suspicious activity instantly, and understand your financial behaviour through clean, intelligent visual insights, powered by machine learning.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">
+            <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+              <path d="M2 7.5h11M9 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Launch Dashboard
+          </a>
+          <a href="#demo" class="btn btn-secondary btn-lg">View Demo</a>
+        </div>
+
+        <div class="hero-trust">
+          <div class="trust-item">
+            <svg class="trust-check" width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M2 6.5l3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Machine Learning Fraud Detection
+          </div>
+          <div class="trust-item">
+            <svg class="trust-check" width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M2 6.5l3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            FastAPI + Streamlit
+          </div>
+          <div class="trust-item">
+            <svg class="trust-check" width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M2 6.5l3 3 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Real-time Analysis
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ PROBLEM ═══════════════════ -->
+<section class="problem" id="problem">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-label center reveal">The Problem</div>
+      <h2 class="sec-title reveal d1">Financial data is hard to make sense of</h2>
+      <p class="sec-desc reveal d2">Most tools show you numbers without telling you what those numbers mean, or what to do about them.</p>
+    </div>
+
+    <div class="problem-grid">
+      <div class="problem-card reveal">
+        <div class="p-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2L2 17h16L10 2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+            <line x1="10" y1="8" x2="10" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="10" cy="14.5" r=".75" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3 class="p-heading">Raw numbers tell you nothing</h3>
+        <p class="p-text">You see a long list of transactions and a balance. There is no context, no pattern recognition, and nothing to indicate what matters or what to investigate.</p>
+      </div>
+
+      <div class="problem-card reveal d1">
+        <div class="p-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 7.5c0-1.7 1.3-3 3-3a3 3 0 012.6 4.5L10 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="10" cy="14" r=".75" fill="currentColor"/>
+          </svg>
+        </div>
+        <h3 class="p-heading">Suspicious activity goes unnoticed</h3>
+        <p class="p-text">Fraudulent transactions blend into long lists. Without automated detection, unusual spending patterns are easy to miss until serious damage has been done.</p>
+      </div>
+
+      <div class="problem-card reveal d2">
+        <div class="p-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="4" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <line x1="6" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="6" y1="11" x2="11" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="p-heading">Dashboards lack actionable insight</h3>
+        <p class="p-text">Generic finance tools display charts without intelligence. They show you history but do not help you understand risk, spending behaviour, or where your money actually goes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ SOLUTION ═══════════════════ -->
+<section class="solution" id="solution">
+  <div class="container">
+    <div class="solution-inner">
+
+      <!-- Left: Text + pillars -->
+      <div>
+        <div class="sec-label reveal">The Solution</div>
+        <h2 class="sec-title reveal d1">
+          FinSight Pro makes your finances<br>
+          <span class="accent-text">actually intelligible</span>
+        </h2>
+        <p class="sec-desc reveal d2">
+          We combine machine learning anomaly detection with clean data visualisation to turn raw transaction data into clear, actionable intelligence.
+        </p>
+
+        <div class="pillars">
+          <div class="pillar reveal d1">
+            <div class="pillar-icon" style="background:rgba(59,130,246,.1);">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M9 2c3.9 0 7 3.1 7 7s-3.1 7-7 7-7-3.1-7-7 3.1-7 7-7z" stroke="#3b82f6" stroke-width="1.4"/>
+                <path d="M9 5.5v3.5l2.5 2.5" stroke="#3b82f6" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="pillar-title">AI Anomaly Detection</div>
+            <div class="pillar-desc">Isolation Forest model flags suspicious transactions automatically</div>
+          </div>
+          <div class="pillar reveal d2">
+            <div class="pillar-icon" style="background:rgba(139,92,246,.1);">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <rect x="2" y="10" width="3" height="6" rx="1" fill="#8b5cf6"/>
+                <rect x="7.5" y="6" width="3" height="10" rx="1" fill="#8b5cf6"/>
+                <rect x="13" y="2" width="3" height="14" rx="1" fill="#8b5cf6"/>
+              </svg>
+            </div>
+            <div class="pillar-title">Spending Analytics</div>
+            <div class="pillar-desc">Visual breakdowns by merchant, category, and time period</div>
+          </div>
+          <div class="pillar reveal d3">
+            <div class="pillar-icon" style="background:rgba(16,185,129,.1);">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <path d="M3 9l4 4 8-8" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="pillar-title">Risk Scoring</div>
+            <div class="pillar-desc">Each transaction receives a fraud probability score you can tune</div>
+          </div>
+          <div class="pillar reveal d4">
+            <div class="pillar-icon" style="background:rgba(245,158,11,.1);">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                <circle cx="9" cy="9" r="7" stroke="#f59e0b" stroke-width="1.4"/>
+                <circle cx="9" cy="9" r="2.5" stroke="#f59e0b" stroke-width="1.4"/>
+                <line x1="9" y1="2" x2="9" y2="4" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+                <line x1="9" y1="14" x2="9" y2="16" stroke="#f59e0b" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="pillar-title">Sentiment Intelligence</div>
+            <div class="pillar-desc">Analyse financial news sentiment with a fine-tuned NLP model</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Transaction panel -->
+      <div class="reveal d2">
+        <div class="txn-panel">
+          <div class="txn-panel-hdr">
+            <div class="txn-panel-title">Live Transaction Feed</div>
+            <div class="txn-badge">3 flagged</div>
+          </div>
+          <div class="txn-list">
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-av" style="background:rgba(59,130,246,.15);color:#3b82f6;">AM</div>
+                <div>
+                  <div class="txn-name">Amazon Prime</div>
+                  <div class="txn-date">2 May 2025</div>
+                </div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt">£14.99</div>
+                <span class="txn-flag f-safe">Safe</span>
+              </div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-av" style="background:rgba(239,68,68,.15);color:#ef4444;">??</div>
+                <div>
+                  <div class="txn-name">Unknown Merchant</div>
+                  <div class="txn-date">3 May 2025</div>
+                </div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt" style="color:var(--red)">£840.00</div>
+                <span class="txn-flag f-risk">High Risk</span>
+              </div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-av" style="background:rgba(16,185,129,.15);color:#10b981;">SP</div>
+                <div>
+                  <div class="txn-name">Spotify</div>
+                  <div class="txn-date">4 May 2025</div>
+                </div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt">£9.99</div>
+                <span class="txn-flag f-safe">Safe</span>
+              </div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-av" style="background:rgba(245,158,11,.15);color:#f59e0b;">FX</div>
+                <div>
+                  <div class="txn-name">FX Wire Transfer</div>
+                  <div class="txn-date">5 May 2025</div>
+                </div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt" style="color:var(--amber)">£2,200.00</div>
+                <span class="txn-flag f-review">Review</span>
+              </div>
+            </div>
+            <div class="txn-row">
+              <div class="txn-left">
+                <div class="txn-av" style="background:rgba(59,130,246,.15);color:#3b82f6;">GC</div>
+                <div>
+                  <div class="txn-name">Google Cloud</div>
+                  <div class="txn-date">5 May 2025</div>
+                </div>
+              </div>
+              <div class="txn-right">
+                <div class="txn-amt">£42.00</div>
+                <span class="txn-flag f-safe">Safe</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ FEATURES ═══════════════════ -->
+<section id="features">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-label center reveal">Features</div>
+      <h2 class="sec-title reveal d1">Everything you need to understand your finances</h2>
+      <p class="sec-desc reveal d2">Six core capabilities built to give you complete financial visibility without the noise.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feat-card reveal">
+        <div class="feat-icon" style="background:rgba(239,68,68,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" stroke="#ef4444" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M9 12l2 2 4-4" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="feat-title">Fraud Detection</div>
+        <div class="feat-desc">Isolation Forest ML model analyses every transaction and assigns a fraud probability score in real time, highlighting anomalies automatically.</div>
+      </div>
+
+      <div class="feat-card reveal d1">
+        <div class="feat-icon" style="background:rgba(59,130,246,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="13" width="4" height="8" rx="1" fill="#3b82f6"/>
+            <rect x="9" y="9" width="4" height="12" rx="1" fill="#3b82f6"/>
+            <rect x="15" y="4" width="4" height="17" rx="1" fill="#3b82f6"/>
+          </svg>
+        </div>
+        <div class="feat-title">Spending Analytics</div>
+        <div class="feat-desc">Interactive Plotly charts reveal daily volume patterns, merchant tiers, and spending trends across any date range you choose.</div>
+      </div>
+
+      <div class="feat-card reveal d2">
+        <div class="feat-icon" style="background:rgba(16,185,129,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 8l-5-5-5 5M12 3v12" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="feat-title">Transaction Upload</div>
+        <div class="feat-desc">Upload any CSV of transaction data and receive instant fraud scores, risk flags, and a full exportable report, directly from the dashboard.</div>
+      </div>
+
+      <div class="feat-card reveal d3">
+        <div class="feat-icon" style="background:rgba(139,92,246,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#8b5cf6" stroke-width="1.5"/>
+            <path d="M8 12h8M12 8l4 4-4 4" stroke="#8b5cf6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="feat-title">AI-Powered Insights</div>
+        <div class="feat-desc">DistilRoBERTa NLP model classifies financial news sentiment and provides a simulated portfolio ROI adjustment based on market context.</div>
+      </div>
+
+      <div class="feat-card reveal d4">
+        <div class="feat-icon" style="background:rgba(245,158,11,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9" stroke="#f59e0b" stroke-width="1.5"/>
+            <circle cx="12" cy="12" r="4" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="12" y1="3" x2="12" y2="6" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="12" y1="18" x2="12" y2="21" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="3" y1="12" x2="6" y2="12" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="18" y1="12" x2="21" y2="12" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="feat-title">Risk Scoring</div>
+        <div class="feat-desc">Adjustable fraud threshold lets you tune sensitivity in real time. Score distribution histograms show exactly where your data sits on the risk spectrum.</div>
+      </div>
+
+      <div class="feat-card reveal d5">
+        <div class="feat-icon" style="background:rgba(20,184,166,.1);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="#14b8a6" stroke-width="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5" stroke="#14b8a6" stroke-width="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5" stroke="#14b8a6" stroke-width="1.5"/>
+            <rect x="14" y="14" width="7" height="7" rx="1.5" stroke="#14b8a6" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="feat-title">Dashboard Visualisation</div>
+        <div class="feat-desc">Multi-page Streamlit dashboard with scatter plots, hourly heatmaps, confusion matrices, and anomaly timelines, all in one place.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ DEMO ═══════════════════ -->
+<section class="demo" id="demo">
+  <div class="container">
+    <div class="demo-inner">
+
+      <!-- Left: Stats -->
+      <div>
+        <div class="sec-label reveal">Live Demo</div>
+        <h2 class="sec-title reveal d1">See the numbers in action</h2>
+        <p class="sec-desc reveal d2" style="margin-bottom:36px;">
+          Sample metrics from a live analysis run on synthetic transaction data. Upload your own CSV to see your results in under 60 seconds.
+        </p>
+
+        <div class="demo-stats">
+          <div class="stat-card reveal">
+            <div class="stat-lbl">Total Transactions</div>
+            <div class="stat-val blue" data-count="48291">0</div>
+            <div class="stat-sub">Across 90-day period</div>
+          </div>
+          <div class="stat-card reveal d1">
+            <div class="stat-lbl">Flagged Suspicious</div>
+            <div class="stat-val red" data-count="127">0</div>
+            <div class="stat-sub">At 0.50 risk threshold</div>
+          </div>
+          <div class="stat-card reveal d2">
+            <div class="stat-lbl">Monthly Spend</div>
+            <div class="stat-val green" data-count="12450" data-prefix="£">0</div>
+            <div class="stat-sub">Average across period</div>
+          </div>
+          <div class="stat-card reveal d3">
+            <div class="stat-lbl">Avg Risk Score</div>
+            <div class="stat-val amber" data-decimal="0.23">0.00</div>
+            <div class="stat-sub">Low overall risk profile</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: SVG chart -->
+      <div class="chart-panel reveal d2">
+        <div class="cp-hdr">
+          <div class="cp-title">Fraud Score Distribution</div>
+          <div class="cp-period">Last 90 days</div>
+        </div>
+
+        <svg viewBox="0 0 440 200" style="width:100%;height:auto;" aria-label="Fraud score distribution chart">
+          <defs>
+            <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity=".3"/>
+            </linearGradient>
+            <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity=".9"/>
+              <stop offset="100%" stop-color="#ef4444" stop-opacity=".3"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Grid -->
+          <line x1="40" y1="20" x2="420" y2="20" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+          <line x1="40" y1="55" x2="420" y2="55" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+          <line x1="40" y1="90" x2="420" y2="90" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+          <line x1="40" y1="125" x2="420" y2="125" stroke="rgba(255,255,255,.05)" stroke-width="1"/>
+
+          <!-- Y labels -->
+          <text x="35" y="23"  text-anchor="end" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">2000</text>
+          <text x="35" y="58"  text-anchor="end" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">1500</text>
+          <text x="35" y="93"  text-anchor="end" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">1000</text>
+          <text x="35" y="128" text-anchor="end" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">500</text>
+
+          <!-- Bars -->
+          <rect x="46"  y="22"  width="21" height="128" rx="3" fill="url(#gBlue)"/>
+          <rect x="74"  y="45"  width="21" height="105" rx="3" fill="url(#gBlue)"/>
+          <rect x="102" y="65"  width="21" height="85"  rx="3" fill="url(#gBlue)"/>
+          <rect x="130" y="82"  width="21" height="68"  rx="3" fill="url(#gBlue)"/>
+          <rect x="158" y="97"  width="21" height="53"  rx="3" fill="url(#gBlue)"/>
+          <rect x="186" y="108" width="21" height="42"  rx="3" fill="url(#gBlue)"/>
+          <rect x="214" y="118" width="21" height="32"  rx="3" fill="url(#gBlue)"/>
+          <rect x="242" y="123" width="21" height="27"  rx="3" fill="url(#gBlue)"/>
+          <rect x="270" y="126" width="21" height="24"  rx="3" fill="url(#gBlue)"/>
+          <rect x="298" y="129" width="21" height="21"  rx="3" fill="url(#gBlue)"/>
+          <rect x="326" y="130" width="21" height="20"  rx="3" fill="url(#gBlue)"/>
+          <!-- Red / flagged bars -->
+          <rect x="354" y="118" width="21" height="32"  rx="3" fill="url(#gRed)"/>
+          <rect x="382" y="100" width="21" height="50"  rx="3" fill="url(#gRed)"/>
+
+          <!-- Threshold line -->
+          <line x1="347" y1="18" x2="347" y2="150" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4,3" opacity=".85"/>
+          <rect x="310" y="12" width="74" height="15" rx="3" fill="rgba(239,68,68,.15)"/>
+          <text x="347" y="22.5" text-anchor="middle" fill="#ef4444" font-size="8.5" font-family="Inter,sans-serif" font-weight="600">Threshold  0.50</text>
+
+          <!-- X labels -->
+          <text x="57"  y="164" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">0.0</text>
+          <text x="141" y="164" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">0.2</text>
+          <text x="225" y="164" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">0.4</text>
+          <text x="309" y="164" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">0.6</text>
+          <text x="393" y="164" text-anchor="middle" fill="rgba(148,163,184,.6)" font-size="9" font-family="Inter,sans-serif">0.8–1.0</text>
+
+          <text x="220" y="182" text-anchor="middle" fill="rgba(148,163,184,.45)" font-size="8.5" font-family="Inter,sans-serif">Fraud Score  (0 = low risk,  1 = high risk)</text>
+
+          <!-- Legend -->
+          <rect x="46" y="188" width="9" height="6" rx="1" fill="#3b82f6"/>
+          <text x="59" y="194" fill="rgba(148,163,184,.6)" font-size="8.5" font-family="Inter,sans-serif">Normal</text>
+          <rect x="105" y="188" width="9" height="6" rx="1" fill="#ef4444"/>
+          <text x="118" y="194" fill="rgba(148,163,184,.6)" font-size="8.5" font-family="Inter,sans-serif">Flagged</text>
+        </svg>
+
+        <div class="cp-footer">
+          <div class="cp-note">48,291 transactions analysed</div>
+          <a href="dashboard.html" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">
+            Open Live Dashboard
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ TECH STACK ═══════════════════ -->
+<section id="about">
+  <div class="container">
+    <div class="sec-header center">
+      <div class="sec-label center reveal">Technical Credibility</div>
+      <h2 class="sec-title reveal d1">Built with real engineering standards</h2>
+      <p class="sec-desc reveal d2">
+        Not a tutorial or template project. FinSight Pro is a fully structured application with a real backend, ML pipeline, and modular codebase.
+      </p>
+    </div>
+
+    <div class="tech-grid">
+      <div class="tech-card reveal">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <circle cx="10" cy="10" r="8" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M7 7.5a3 3 0 016 0c0 3.5-3 5-3 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            <circle cx="10" cy="14.5" r=".75" fill="currentColor"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">Python 3.11</div>
+          <div class="tech-desc">Core language for the ML pipeline, FastAPI backend, and Streamlit frontend throughout the entire stack</div>
+        </div>
+      </div>
+
+      <div class="tech-card reveal d1">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="5" width="16" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M5 10h10M5 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">Streamlit Frontend</div>
+          <div class="tech-desc">Interactive Python dashboard with Plotly charts, file upload, real-time controls, and a five-page navigation system</div>
+        </div>
+      </div>
+
+      <div class="tech-card reveal d2">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M18 7H2M18 7v9a2 2 0 01-2 2H4a2 2 0 01-2-2V7M18 7l-2-4H4L2 7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">FastAPI Backend</div>
+          <div class="tech-desc">Async REST API with routes for transactions, fraud scoring, health checks, CSV upload, and Plaid integration</div>
+        </div>
+      </div>
+
+      <div class="tech-card reveal d3">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <ellipse cx="10" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3 6v8c0 1.7 3.1 3 7 3s7-1.3 7-3V6" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M3 10c0 1.7 3.1 3 7 3s7-1.3 7-3" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">PostgreSQL-Ready</div>
+          <div class="tech-desc">SQLAlchemy ORM with SQLite in development. One environment variable swap connects it to a full PostgreSQL instance</div>
+        </div>
+      </div>
+
+      <div class="tech-card reveal d4">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <rect x="2" y="2" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="11" y="2" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="2" y="11" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="11" y="11" width="7" height="7" rx="1" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">Isolation Forest ML</div>
+          <div class="tech-desc">Unsupervised anomaly detection with scikit-learn, trained on transaction features including amount, time, and merchant behaviour</div>
+        </div>
+      </div>
+
+      <div class="tech-card reveal d5">
+        <div class="tech-icon">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M10 2L2 6v4c0 5 3.3 8.7 8 10 4.7-1.3 8-5 8-10V6l-8-4z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="tech-name">Modular Architecture</div>
+          <div class="tech-desc">Services, routes, models, and schemas fully separated. Clean codebase structured exactly like a production application</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"></div>
+
+<!-- ═══════════════════ FINAL CTA ═══════════════════ -->
+<section class="final-cta" id="dashboard">
+  <div class="cta-glow"></div>
+  <div class="container">
+    <div class="cta-inner">
+      <div class="sec-label center reveal" style="justify-content:center;margin-bottom:20px;">Get Started</div>
+      <h2 class="cta-title reveal d1">
+        Ready to see your finances<br>
+        <span class="accent-text">with clarity?</span>
+      </h2>
+      <p class="cta-desc reveal d2">
+        Launch the full dashboard, upload a transaction file, and see machine learning fraud detection in action, in under two minutes.
+      </p>
+      <div class="cta-actions reveal d3">
+        <a href="dashboard.html" class="btn btn-primary btn-lg">
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+            <path d="M2 7.5h11M9 3.5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Explore the Dashboard
+        </a>
+        <a href="https://github.com" class="btn btn-secondary btn-lg">View the Case Study</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ FOOTER ═══════════════════ -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:9px;margin-bottom:5px;">
+          <span class="logo-name" style="font-size:15px;">FinSight <span>Pro</span></span>
+        </div>
+        <div class="footer-copy">AI-Powered Finance Intelligence. Portfolio project by a software engineering graduate.</div>
+      </div>
+      <div class="footer-links">
+        <a href="#features">Features</a>
+        <a href="#demo">Demo</a>
+        <a href="#about">About</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ── Navbar scroll ──────────────────────────────────────
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 20);
+  }, { passive: true });
+
+  // ── Mobile nav ─────────────────────────────────────────
+  const toggle  = document.getElementById('nav-toggle');
+  const navList = document.getElementById('nav-links');
+  toggle.addEventListener('click', () => navList.classList.toggle('open'));
+  navList.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => navList.classList.remove('open'))
+  );
+
+  // ── Scroll reveal ──────────────────────────────────────
+  const revealObs = new IntersectionObserver(
+    entries => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+    { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+  );
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  // ── Counter animation ──────────────────────────────────
+  function animateInt(el) {
+    const target = parseInt(el.dataset.count, 10);
+    const prefix = el.dataset.prefix || '';
+    const dur = 1700;
+    const t0  = Date.now();
+    (function tick() {
+      const p = Math.min((Date.now() - t0) / dur, 1);
+      const v = Math.round(target * (1 - Math.pow(1 - p, 3)));
+      el.textContent = prefix + v.toLocaleString('en-GB');
+      if (p < 1) requestAnimationFrame(tick);
+    })();
+  }
+  function animateFloat(el) {
+    const target = parseFloat(el.dataset.decimal);
+    const dur = 1700;
+    const t0  = Date.now();
+    (function tick() {
+      const p = Math.min((Date.now() - t0) / dur, 1);
+      el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(2);
+      if (p < 1) requestAnimationFrame(tick);
+    })();
+  }
+  const counterObs = new IntersectionObserver(
+    entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      if (el.dataset.count)   animateInt(el);
+      if (el.dataset.decimal) animateFloat(el);
+      counterObs.unobserve(el);
+    }),
+    { threshold: 0.6 }
+  );
+  document.querySelectorAll('[data-count],[data-decimal]').forEach(el => counterObs.observe(el));
+
+  // ── Hero bar chart ──────────────────────────────────────
+  const heights  = [44,60,78,52,68,90,70,46,84,36,72,58,88,50,66];
+  const alertIdx = new Set([9, 14]);
+  const barsEl   = document.getElementById('hero-bars');
+  heights.forEach((h, i) => {
+    const d = document.createElement('div');
+    d.className = 'cb' + (alertIdx.has(i) ? ' danger' : '');
+    d.style.height = h + '%';
+    barsEl.appendChild(d);
+  });
+
+  // ── Smooth scroll ───────────────────────────────────────
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id === '#') return;
+      e.preventDefault();
+      const target = document.querySelector(id);
+      if (target) window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - 78, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>

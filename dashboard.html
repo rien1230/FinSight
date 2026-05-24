@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinSight Pro | Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #060d1f;
+      --sidebar:   #080f23;
+      --surface:   #0d1a30;
+      --glass:     rgba(255,255,255,0.04);
+      --glass-h:   rgba(255,255,255,0.07);
+      --border:    rgba(255,255,255,0.08);
+      --text:      #f1f5f9;
+      --muted:     #94a3b8;
+      --dim:       #64748b;
+      --blue:      #3b82f6;
+      --blue-dim:  rgba(59,130,246,0.12);
+      --purple:    #8b5cf6;
+      --green:     #10b981;
+      --red:       #ef4444;
+      --amber:     #f59e0b;
+      --teal:      #14b8a6;
+      --r:         10px;
+      --r-lg:      14px;
+      --shadow:    0 4px 24px rgba(0,0,0,0.5);
+      --sidebar-w: 236px;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Sidebar ─────────────────────────────── */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      z-index: 10;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 18px 16px;
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 12px; color: #fff;
+    }
+    .logo-text { font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: -.2px; }
+    .logo-text span { color: var(--blue); }
+
+    .sidebar-section-label {
+      padding: 16px 18px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      margin: 1px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: background .15s, color .15s;
+      user-select: none;
+    }
+    .nav-item:hover { background: var(--glass); color: var(--text); }
+    .nav-item.active { background: var(--blue-dim); color: var(--blue); font-weight: 600; }
+    .nav-item svg { flex-shrink: 0; opacity: .7; }
+    .nav-item.active svg { opacity: 1; }
+
+    .sidebar-divider { height: 1px; background: var(--border); margin: 10px 18px; }
+
+    /* Threshold control */
+    .sidebar-control { padding: 6px 18px 14px; }
+    .ctrl-label {
+      font-size: 11px; font-weight: 600; color: var(--dim);
+      text-transform: uppercase; letter-spacing: .8px;
+      margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .ctrl-val { color: var(--blue); font-weight: 700; font-size: 12px; }
+    input[type=range] {
+      width: 100%; height: 4px; border-radius: 2px;
+      -webkit-appearance: none; appearance: none;
+      background: var(--border); cursor: pointer; outline: none;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--blue);
+      box-shadow: 0 0 0 3px rgba(59,130,246,.2);
+    }
+
+    /* Backend status */
+    .status-pill {
+      margin: 8px 14px 18px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .status-dot {
+      width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0;
+      background: var(--dim);
+    }
+    .status-dot.online  { background: var(--green); box-shadow: 0 0 6px rgba(16,185,129,.5); }
+    .status-dot.offline { background: var(--red); }
+    .status-dot.checking { background: var(--amber); animation: pulse .8s infinite; }
+    .status-text { color: var(--muted); flex: 1; }
+    .status-ver { font-size: 10px; color: var(--dim); }
+
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .sidebar-spacer { flex: 1; }
+
+    /* Back to home link */
+    .back-home {
+      margin: 0 8px 16px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--dim);
+      text-decoration: none;
+      transition: background .15s, color .15s;
+    }
+    .back-home:hover { background: var(--glass); color: var(--muted); }
+
+    /* ── Main area ───────────────────────────── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      height: 58px;
+      border-bottom: 1px solid var(--border);
+      background: var(--sidebar);
+      flex-shrink: 0;
+      gap: 16px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-size: 15px; font-weight: 700; }
+    .topbar-sub { font-size: 12px; color: var(--dim); }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+    }
+
+    /* ── Page visibility ─────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── Buttons ─────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 16px; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; border: none;
+      font-family: inherit; white-space: nowrap; transition: all .2s;
+      text-decoration: none; line-height: 1;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .btn-primary { background: linear-gradient(135deg,#3b82f6,#2563eb); color:#fff; box-shadow:0 3px 12px rgba(59,130,246,.3); }
+    .btn-primary:hover { box-shadow:0 4px 18px rgba(59,130,246,.5); transform:translateY(-1px); }
+    .btn-secondary { background: var(--glass); color: var(--text); border:1px solid var(--border); }
+    .btn-secondary:hover { background: var(--glass-h); transform:translateY(-1px); }
+    .btn-danger { background: rgba(239,68,68,.12); color: var(--red); border: 1px solid rgba(239,68,68,.25); }
+    .btn-danger:hover { background: rgba(239,68,68,.2); }
+    .btn:disabled { opacity:.5; cursor:not-allowed; transform:none !important; }
+
+    /* ── Cards ───────────────────────────────── */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      padding: 20px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* ── KPI row ─────────────────────────────── */
+    .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi {
+      background: var(--glass); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 18px 20px;
+      transition: border-color .2s;
+    }
+    .kpi:hover { border-color: rgba(59,130,246,.3); }
+    .kpi-label { font-size: 11px; font-weight: 600; color: var(--dim); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 8px; }
+    .kpi-value { font-size: 26px; font-weight: 800; letter-spacing: -1px; line-height: 1; margin-bottom: 5px; }
+    .kpi-sub   { font-size: 12px; color: var(--muted); }
+    .kpi-value.blue   { color: var(--blue); }
+    .kpi-value.red    { color: var(--red); }
+    .kpi-value.green  { color: var(--green); }
+    .kpi-value.amber  { color: var(--amber); }
+    .kpi-value.purple { color: var(--purple); }
+
+    /* ── Grid layouts ────────────────────────── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+    .mb16   { margin-bottom: 16px; }
+    .mb20   { margin-bottom: 20px; }
+    .chart-wrap { position: relative; height: 240px; }
+    .chart-wrap-sm { position: relative; height: 180px; }
+
+    /* ── Table ───────────────────────────────── */
+    .table-wrap { overflow-x: auto; border-radius: var(--r); border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead tr { background: rgba(255,255,255,.025); border-bottom: 1px solid var(--border); }
+    th { padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 700; color: var(--dim); text-transform: uppercase; letter-spacing: .6px; white-space: nowrap; }
+    td { padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.04); color: var(--text); }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ── Badges ──────────────────────────────── */
+    .badge { padding: 3px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+    .badge-safe   { background:rgba(16,185,129,.1);  color:var(--green); }
+    .badge-risk   { background:rgba(239,68,68,.12);  color:var(--red);   }
+    .badge-review { background:rgba(245,158,11,.12); color:var(--amber); }
+    .badge-high   { background:rgba(239,68,68,.12);  color:var(--red);   }
+    .badge-medium { background:rgba(245,158,11,.12); color:var(--amber); }
+    .badge-low    { background:rgba(16,185,129,.1);  color:var(--green); }
+    .badge-demo   { background:rgba(139,92,246,.12); color:var(--purple); }
+
+    /* ── Score bar ───────────────────────────── */
+    .score-bar { display: flex; align-items: center; gap: 8px; }
+    .score-track { flex:1; height:4px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+    .score-fill  { height:100%; border-radius:2px; transition:width .3s; }
+    .score-num   { font-size:12px; font-weight:600; width:36px; text-align:right; }
+
+    /* ── Upload zone ─────────────────────────── */
+    .dropzone {
+      border: 2px dashed var(--border); border-radius: var(--r-lg);
+      padding: 40px 24px; text-align: center; cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--blue); background: var(--blue-dim); }
+    .dropzone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+    .dropzone-icon { width:48px; height:48px; border-radius:12px; background:var(--blue-dim); border:1px solid rgba(59,130,246,.25); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; color:var(--blue); }
+    .dropzone-title { font-size:15px; font-weight:600; margin-bottom:6px; }
+    .dropzone-sub   { font-size:13px; color:var(--muted); }
+
+    /* ── Forms ───────────────────────────────── */
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px; }
+    .form-group { display:flex; flex-direction:column; gap:6px; }
+    label.form-label { font-size:12px; font-weight:600; color:var(--muted); }
+    input.form-input, textarea.form-input, select.form-input {
+      background: var(--glass); border: 1px solid var(--border); border-radius:8px;
+      padding: 9px 12px; font-size:13.5px; color:var(--text); font-family:inherit;
+      outline:none; transition:border-color .2s; width:100%;
+    }
+    input.form-input:focus, textarea.form-input:focus, select.form-input:focus { border-color:rgba(59,130,246,.5); }
+    textarea.form-input { resize:vertical; min-height:110px; }
+    select.form-input option { background: var(--surface); }
+
+    /* ── Sentiment result ────────────────────── */
+    .sentiment-result {
+      border-radius: var(--r-lg);
+      padding: 22px;
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+    .sentiment-result.positive { border-color:rgba(16,185,129,.3); background:rgba(16,185,129,.05); }
+    .sentiment-result.negative { border-color:rgba(239,68,68,.3); background:rgba(239,68,68,.05); }
+    .sentiment-result.neutral  { border-color:rgba(59,130,246,.3); background:rgba(59,130,246,.04); }
+    .sent-label { font-size:22px; font-weight:800; letter-spacing:-.5px; margin-bottom:6px; text-transform:capitalize; }
+    .sent-conf  { font-size:13px; color:var(--muted); margin-bottom:16px; }
+    .sent-roi   { font-size:15px; font-weight:600; }
+    .sent-meta  { font-size:12px; color:var(--dim); margin-top:12px; line-height:1.6; }
+
+    /* ── Model metrics ───────────────────────── */
+    .confusion-matrix {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      max-width: 260px;
+    }
+    .cm-cell {
+      padding: 18px; border-radius: 8px; text-align:center;
+      font-weight:700; font-size:18px;
+    }
+    .cm-tp { background:rgba(16,185,129,.15); color:var(--green); }
+    .cm-fp { background:rgba(239,68,68,.1);   color:var(--red); }
+    .cm-fn { background:rgba(245,158,11,.1);  color:var(--amber); }
+    .cm-tn { background:rgba(59,130,246,.1);  color:var(--blue); }
+    .cm-label { font-size:10px; font-weight:600; color:var(--dim); margin-top:4px; }
+
+    /* ── Loading / empty states ──────────────── */
+    .loading {
+      display:flex; align-items:center; justify-content:center; gap:12px;
+      padding:48px; color:var(--muted); font-size:14px;
+    }
+    .spinner {
+      width:20px; height:20px; border-radius:50%;
+      border:2px solid var(--border); border-top-color:var(--blue);
+      animation:spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .empty-state {
+      text-align:center; padding:56px 24px; color:var(--muted);
+    }
+    .empty-icon { width:52px; height:52px; border-radius:14px; background:var(--glass); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; color:var(--dim); }
+    .empty-title { font-size:16px; font-weight:700; color:var(--text); margin-bottom:8px; }
+    .empty-desc  { font-size:13.5px; }
+
+    /* ── Alert banner ────────────────────────── */
+    .alert { padding:10px 16px; border-radius:8px; font-size:13px; margin-bottom:16px; display:flex; align-items:center; gap:8px; }
+    .alert-warn   { background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.25); color:var(--amber); }
+    .alert-info   { background:rgba(59,130,246,.08); border:1px solid rgba(59,130,246,.2); color:#93c5fd; }
+    .alert-success{ background:rgba(16,185,129,.08); border:1px solid rgba(16,185,129,.2); color:#6ee7b7; }
+    .alert-error  { background:rgba(239,68,68,.08); border:1px solid rgba(239,68,68,.2); color:#fca5a5; }
+
+    /* ── Misc ────────────────────────────────── */
+    .page-header { margin-bottom: 22px; }
+    .page-header h1 { font-size: 20px; font-weight: 800; letter-spacing: -.4px; margin-bottom: 4px; }
+    .page-header p  { font-size: 13.5px; color: var(--muted); }
+    .text-right { text-align: right; }
+    .flex-between { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .flex-gap { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+    .accent { color: var(--blue); }
+
+    /* ── Responsive ──────────────────────────── */
+    @media (max-width: 900px) {
+      :root { --sidebar-w: 0px; }
+      .sidebar { position:fixed; left:-220px; z-index:50; transition:left .25s; width:220px; min-width:220px; }
+      .sidebar.open { left:0; box-shadow:0 0 60px rgba(0,0,0,.6); }
+      .content-area { padding: 16px; }
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .grid-2  { grid-template-columns: 1fr; }
+      .grid-3  { grid-template-columns: 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .kpi-row { grid-template-columns: 1fr; }
+      .topbar { padding: 0 14px; }
+      .content-area { padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════ SIDEBAR ═══════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <a href="index.html" class="sidebar-logo">
+    <span class="logo-text">FinSight <span>Pro</span></span>
+  </a>
+
+  <div class="sidebar-section-label">Navigation</div>
+
+  <div class="nav-item active" data-page="overview" onclick="navigate('overview')">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="1" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="9" y="1" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="1" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="9" y="9" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+    </svg>
+    Overview
+  </div>
+
+  <div class="nav-item" data-page="fraud" onclick="navigate('fraud')">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <path d="M8 1.5L2 4v3.5c0 4 2.5 6.5 6 7.5 3.5-1 6-3.5 6-7.5V4L8 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+      <path d="M5.5 8l2 2 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Fraud Lab
+  </div>
+
+  <div class="nav-item" data-page="transactions" onclick="navigate('transactions')">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="1.5" y="3" width="13" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+      <line x1="1.5" y1="6.5" x2="14.5" y2="6.5" stroke="currentColor" stroke-width="1.4"/>
+      <line x1="5" y1="10" x2="8" y2="10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    Transactions
+  </div>
+
+  <div class="nav-item" data-page="model" onclick="navigate('model')">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <rect x="2" y="9" width="3" height="5" rx="1" fill="currentColor" opacity=".6"/>
+      <rect x="6.5" y="6" width="3" height="8" rx="1" fill="currentColor" opacity=".8"/>
+      <rect x="11" y="3" width="3" height="11" rx="1" fill="currentColor"/>
+    </svg>
+    Model Performance
+  </div>
+
+  <div class="nav-item" data-page="sentiment" onclick="navigate('sentiment')">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+      <circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M5.5 9.5c.6.8 1.4 1.2 2.5 1.2s1.9-.4 2.5-1.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="5.8" cy="6.5" r=".7" fill="currentColor"/>
+      <circle cx="10.2" cy="6.5" r=".7" fill="currentColor"/>
+    </svg>
+    Sentiment Analysis
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section-label">Fraud Threshold</div>
+  <div class="sidebar-control">
+    <div class="ctrl-label">
+      Risk Cutoff
+      <span class="ctrl-val" id="threshold-val">0.50</span>
+    </div>
+    <input type="range" id="threshold-slider" min="0.1" max="0.9" step="0.01" value="0.5">
+  </div>
+
+  <div class="sidebar-spacer"></div>
+
+  <div class="status-pill" id="status-pill">
+    <span class="status-dot checking" id="status-dot"></span>
+    <span class="status-text" id="status-text">Connecting...</span>
+    <span class="status-ver" id="status-ver"></span>
+  </div>
+
+  <a href="index.html" class="back-home">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path d="M8.5 3L5 7l3.5 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    Back to home
+  </a>
+</aside>
+
+<!-- ═══════════════════ MAIN ═══════════════════ -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="btn btn-secondary btn-sm" id="sidebar-toggle" onclick="toggleSidebar()" style="display:none;">
+        <svg width="14" height="12" viewBox="0 0 14 12" fill="none">
+          <rect width="14" height="1.5" rx=".75" fill="currentColor"/>
+          <rect y="5.25" width="14" height="1.5" rx=".75" fill="currentColor"/>
+          <rect y="10.5" width="14" height="1.5" rx=".75" fill="currentColor"/>
+        </svg>
+      </button>
+      <div>
+        <div class="topbar-title" id="topbar-title">Overview</div>
+        <div class="topbar-sub" id="topbar-sub">Transaction summary and anomaly detection</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary btn-sm" onclick="refreshPage()" title="Refresh">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+          <path d="M11 2.5A5.5 5.5 0 102 8.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          <path d="M11 2.5V5.5H8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Refresh
+      </button>
+      <a href="http://localhost:8000/docs" target="_blank" class="btn btn-secondary btn-sm">API Docs</a>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content-area">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="page active" id="page-overview">
+      <div id="overview-content">
+        <div class="loading"><span class="spinner"></span>Loading transactions...</div>
+      </div>
+    </div>
+
+    <!-- ══ FRAUD LAB ══ -->
+    <div class="page" id="page-fraud">
+      <div class="page-header">
+        <h1>Fraud Lab</h1>
+        <p>Upload a CSV of transaction data to run live fraud scoring with the Isolation Forest model.</p>
+      </div>
+
+      <div id="fraud-alert"></div>
+
+      <div class="grid-2 mb20">
+        <!-- Upload zone -->
+        <div>
+          <div class="card mb16">
+            <div class="card-title">Upload Transactions</div>
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fraud-file" accept=".csv">
+              <div class="dropzone-icon">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                  <path d="M20 14v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M15 7l-4-4-4 4M11 3v11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="dropzone-title">Drop CSV file here</div>
+              <div class="dropzone-sub">or click to browse. Needs at least an <strong>amount</strong> column</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">CSV Format Example</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>date</th><th>amount</th><th>name</th></tr></thead>
+                <tbody>
+                  <tr><td>2025-05-01</td><td>14.99</td><td>Amazon Prime</td></tr>
+                  <tr><td>2025-05-02</td><td>840.00</td><td>Unknown Merchant</td></tr>
+                  <tr><td>2025-05-03</td><td>9.99</td><td>Spotify</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls + summary -->
+        <div>
+          <div class="card mb16">
+            <div class="card-title">Scoring Controls</div>
+            <div class="form-group" style="margin-bottom:16px;">
+              <label class="form-label">Fraud Threshold: <span id="fraud-thresh-val" style="color:var(--blue)">0.50</span></label>
+              <input type="range" id="fraud-thresh" min="0.1" max="0.9" step="0.01" value="0.5" oninput="document.getElementById('fraud-thresh-val').textContent=parseFloat(this.value).toFixed(2)">
+            </div>
+            <button class="btn btn-primary" id="score-btn" onclick="scoreFile()" disabled>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Run Fraud Scoring
+            </button>
+          </div>
+
+          <div class="card" id="fraud-summary" style="display:none;">
+            <div class="card-title">Results Summary</div>
+            <div id="fraud-kpis" class="kpi-row" style="grid-template-columns:1fr 1fr;gap:10px;margin-bottom:0;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div id="fraud-results" style="display:none;">
+        <div class="grid-2 mb16">
+          <div class="card">
+            <div class="card-title">Score Distribution</div>
+            <div class="chart-wrap"><canvas id="fraud-dist-chart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Amount vs Fraud Score</div>
+            <div class="chart-wrap"><canvas id="fraud-scatter-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-between mb16">
+            <div class="card-title" style="margin-bottom:0;">Scored Transactions</div>
+            <div class="flex-gap">
+              <button class="btn btn-danger btn-sm" onclick="downloadFlagged()">Download Flagged CSV</button>
+              <button class="btn btn-secondary btn-sm" onclick="downloadAll()">Download All CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name / Merchant</th>
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Fraud Score</th>
+                  <th>Risk</th>
+                </tr>
+              </thead>
+              <tbody id="fraud-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TRANSACTIONS ══ -->
+    <div class="page" id="page-transactions">
+
+      <!-- Top toolbar -->
+      <div class="flex-between mb16">
+        <div class="page-header" style="margin-bottom:0;">
+          <h1>Transactions</h1>
+          <p>Stored transactions, scored and saved to the database</p>
+        </div>
+        <div class="flex-gap">
+          <button class="btn btn-secondary" onclick="toggleImport()">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M11 8v2.5a.5.5 0 01-.5.5h-8a.5.5 0 01-.5-.5V8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              <path d="M6.5 1.5v6M4 5l2.5 2.5L9 5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            Import CSV
+          </button>
+          <button class="btn btn-primary" onclick="showAddForm()">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M6.5 1.5v10M1.5 6.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            Add Transaction
+          </button>
+        </div>
+      </div>
+
+      <div id="txn-import-alert"></div>
+
+      <!-- CSV Import panel -->
+      <div class="card mb16" id="import-panel" style="display:none;">
+        <div class="flex-between" style="margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">Import CSV to Database</div>
+          <button class="btn btn-secondary btn-sm" onclick="toggleImport()">Close</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+          <div>
+            <div class="dropzone" id="import-dropzone" style="padding:28px 16px;">
+              <input type="file" id="import-file" accept=".csv">
+              <div class="dropzone-icon" style="width:38px;height:38px;border-radius:10px;margin-bottom:10px;">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path d="M16 11v3a1.5 1.5 0 01-1.5 1.5h-11A1.5 1.5 0 012 14v-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M9 2v9M6 8l3 3 3-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="dropzone-title" style="font-size:13px;" id="import-dz-title">Drop CSV or click to browse</div>
+              <div class="dropzone-sub" style="font-size:12px;">Needs at least an <strong>amount</strong> column</div>
+            </div>
+            <div style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+              <button class="btn btn-primary" id="import-btn" onclick="importCSV()" disabled>
+                <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                  <path d="M2 6.5h9M7.5 3l3.5 3.5L7.5 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Import &amp; Score All
+              </button>
+              <button class="btn btn-danger btn-sm" onclick="clearAll()" title="Delete all stored transactions">Clear Database</button>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.75;">
+            <strong style="color:var(--text);display:block;margin-bottom:6px;">What this does</strong>
+            Uploads your CSV, runs the Isolation Forest fraud model on every row, and saves the results permanently to the database.
+            <br><br>
+            After importing, the <strong>Overview</strong> page will show your real transaction data including charts and risk breakdowns.
+            <br><br>
+            <strong style="color:var(--text);">Required column:</strong> <code style="background:var(--glass);padding:1px 5px;border-radius:4px;">amount</code><br>
+            <strong style="color:var(--text);">Optional:</strong> <code style="background:var(--glass);padding:1px 5px;border-radius:4px;">date</code>, <code style="background:var(--glass);padding:1px 5px;border-radius:4px;">name</code>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add single transaction form -->
+      <div class="card mb16" id="add-form" style="display:none;">
+        <div class="card-title">New Transaction</div>
+        <form onsubmit="submitTransaction(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Date *</label>
+              <input type="datetime-local" id="tx-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Amount (£) *</label>
+              <input type="number" id="tx-amount" class="form-input" step="0.01" min="0.01" placeholder="0.00" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Merchant / Name</label>
+              <input type="text" id="tx-name" class="form-input" placeholder="e.g. Amazon Prime">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Merchant Tier</label>
+              <select id="tx-tier" class="form-input">
+                <option value="">Select</option>
+                <option>Standard</option>
+                <option>Premium</option>
+                <option>Enterprise</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex-gap">
+            <button type="submit" class="btn btn-primary">Save Transaction</button>
+            <button type="button" class="btn btn-secondary" onclick="hideAddForm()">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Search bar -->
+      <div style="margin-bottom:14px;display:flex;gap:10px;align-items:center;">
+        <input type="text" id="txn-search" class="form-input" placeholder="Search by merchant name..." style="max-width:300px;" oninput="filterTxnTable()">
+        <select id="txn-filter-risk" class="form-input" style="max-width:160px;" onchange="filterTxnTable()">
+          <option value="">All risk levels</option>
+          <option value="high">High Risk only</option>
+          <option value="review">Review only</option>
+          <option value="safe">Safe only</option>
+        </select>
+      </div>
+
+      <div id="transactions-content">
+        <div class="loading"><span class="spinner"></span>Loading...</div>
+      </div>
+    </div>
+
+    <!-- ══ MODEL PERFORMANCE ══ -->
+    <div class="page" id="page-model">
+      <div class="page-header">
+        <h1>Model Performance</h1>
+        <p>Evaluation metrics from the last training run of the fraud classifier</p>
+      </div>
+      <div id="model-content">
+        <div class="loading"><span class="spinner"></span>Loading metrics...</div>
+      </div>
+    </div>
+
+    <!-- ══ SENTIMENT ANALYSIS ══ -->
+    <div class="page" id="page-sentiment">
+      <div class="page-header">
+        <h1>Market Sentiment Analysis</h1>
+        <p>Classify financial news sentiment using a fine-tuned DistilRoBERTa model</p>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card">
+            <div class="card-title">Financial News Input</div>
+            <div class="form-group" style="margin-bottom:14px;">
+              <label class="form-label">Headline or paragraph</label>
+              <textarea id="sentiment-input" class="form-input" placeholder="e.g. Apple reports record quarterly earnings driven by strong iPhone sales and services growth..." style="min-height:130px;"></textarea>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-primary" onclick="runSentiment()" id="sent-btn">
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Analyse Sentiment
+              </button>
+              <button class="btn btn-secondary" onclick="fillSampleText()">Use sample text</button>
+            </div>
+            <div id="sent-alert"></div>
+          </div>
+
+          <div class="card" style="margin-top:14px;">
+            <div class="card-title">How it works</div>
+            <div style="font-size:13px; color:var(--muted); line-height:1.7;">
+              The model (<code style="background:var(--glass);padding:1px 5px;border-radius:4px;font-size:11px;">distilroberta-finetuned-financial-news-sentiment-analysis</code>) classifies text as
+              <strong style="color:var(--green)">positive</strong>,
+              <strong style="color:var(--red)">negative</strong>, or
+              <strong style="color:var(--blue)">neutral</strong>
+              with a confidence percentage.
+              The simulated ROI figure is a demonstration only and does not constitute financial advice.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div id="sent-result-area">
+            <div class="empty-state" style="padding:48px 16px;">
+              <div class="empty-icon">
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+                  <circle cx="11" cy="11" r="9" stroke="currentColor" stroke-width="1.5"/>
+                  <path d="M7.5 13.5c.8 1.1 2 1.8 3.5 1.8s2.7-.7 3.5-1.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  <circle cx="8" cy="9" r="1" fill="currentColor"/>
+                  <circle cx="14" cy="9" r="1" fill="currentColor"/>
+                </svg>
+              </div>
+              <div class="empty-title">No analysis yet</div>
+              <div class="empty-desc">Enter a financial headline above and click Analyse Sentiment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content-area -->
+</div><!-- /main -->
+
+<script>
+const API = 'http://localhost:8000';
+let _threshold = 0.5;
+let _fraudData = null;
+let _charts    = {};
+let _isDemo    = false;
+
+// ── Demo data ─────────────────────────────────────────────
+function makeDemoData() {
+  const merchants = [
+    'Amazon Prime','Spotify','Netflix','Tesco','Shell','Uber','Apple','Google Cloud',
+    'Unknown Merchant','FX Wire Transfer','Revolut','PayPal Transfer','Steam','Deliveroo',
+    'HMRC Payment','EDF Energy','BT Broadband','Sainsburys','Boots','Nike Store'
+  ];
+  const rows = [];
+  const now = Date.now();
+  for (let i = 0; i < 240; i++) {
+    const daysBack = Math.floor(Math.random() * 90);
+    const d = new Date(now - daysBack * 864e5);
+    const isSuspicious = Math.random() < 0.08;
+    const amount = isSuspicious
+      ? parseFloat((Math.random() * 2000 + 400).toFixed(2))
+      : parseFloat((Math.random() * 180 + 5).toFixed(2));
+    const score = isSuspicious
+      ? parseFloat((0.6 + Math.random() * 0.38).toFixed(3))
+      : parseFloat((Math.random() * 0.38).toFixed(3));
+    rows.push({
+      id: i + 1,
+      name: merchants[Math.floor(Math.random() * merchants.length)],
+      amount,
+      date: d.toISOString(),
+      fraud_score: score,
+      is_high_risk: score >= _threshold,
+      risk_level: score >= 0.65 ? 'High' : score >= 0.35 ? 'Medium' : 'Low',
+    });
+  }
+  return rows.sort((a, b) => new Date(b.date) - new Date(a.date));
+}
+
+// ── Formatters ────────────────────────────────────────────
+const fmt   = n  => '£' + Number(n).toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
+const fmtD  = d  => new Date(d).toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+const fmtS  = s  => parseFloat(s || 0).toFixed(3);
+const esc   = s  => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function riskBadge(score, isHigh) {
+  if (isHigh || score >= _threshold) return `<span class="badge badge-risk">High Risk</span>`;
+  if (score >= 0.30)                 return `<span class="badge badge-review">Review</span>`;
+  return `<span class="badge badge-safe">Safe</span>`;
+}
+
+function riskColor(score) {
+  if (score >= _threshold) return 'var(--red)';
+  if (score >= 0.30)       return 'var(--amber)';
+  return 'var(--green)';
+}
+
+function scoreBar(score) {
+  const pct  = Math.min(100, score * 100);
+  const col  = riskColor(score);
+  return `<div class="score-bar">
+    <div class="score-track"><div class="score-fill" style="width:${pct}%;background:${col};"></div></div>
+    <span class="score-num" style="color:${col}">${fmtS(score)}</span>
+  </div>`;
+}
+
+// ── Chart helpers ─────────────────────────────────────────
+function killChart(id) { if (_charts[id]) { _charts[id].destroy(); delete _charts[id]; } }
+
+const chartBase = {
+  plugins: {
+    legend: { labels: { color: '#94a3b8', font: { family: 'Inter', size: 12 }, padding: 14 } },
+    tooltip: {
+      backgroundColor: 'rgba(8,15,35,.97)',
+      borderColor: 'rgba(255,255,255,.1)', borderWidth: 1,
+      titleColor: '#f1f5f9', bodyColor: '#94a3b8', padding: 10,
+    },
+  },
+};
+
+const scaleBase = {
+  x: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#64748b', font: { family: 'Inter' } } },
+  y: { grid: { color: 'rgba(255,255,255,.05)' }, ticks: { color: '#64748b', font: { family: 'Inter' } } },
+};
+
+// ── Navigation ────────────────────────────────────────────
+const PAGE_META = {
+  overview:     ['Overview',              'Transaction summary and anomaly detection'],
+  fraud:        ['Fraud Lab',             'Upload and score transactions for fraud risk'],
+  transactions: ['Transactions',          'Stored transactions from the backend database'],
+  model:        ['Model Performance',     'Evaluation metrics from the last training run'],
+  sentiment:    ['Sentiment Analysis',    'Classify financial news with an NLP model'],
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${page}"]`).classList.add('active');
+  const [title, sub] = PAGE_META[page];
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent   = sub;
+  if (page === 'overview')     loadOverview();
+  if (page === 'transactions') loadTransactions();
+  if (page === 'model')        loadModel();
+}
+
+function refreshPage() {
+  const active = document.querySelector('.nav-item.active');
+  if (active) navigate(active.dataset.page);
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── Threshold slider ──────────────────────────────────────
+document.getElementById('threshold-slider').addEventListener('input', function() {
+  _threshold = parseFloat(this.value);
+  document.getElementById('threshold-val').textContent = _threshold.toFixed(2);
+  document.getElementById('fraud-thresh').value = this.value;
+  document.getElementById('fraud-thresh-val').textContent = _threshold.toFixed(2);
+});
+document.getElementById('fraud-thresh').addEventListener('input', function() {
+  _threshold = parseFloat(this.value);
+  document.getElementById('threshold-val').textContent = _threshold.toFixed(2);
+  document.getElementById('fraud-thresh-val').textContent = _threshold.toFixed(2);
+  document.getElementById('threshold-slider').value = this.value;
+});
+
+// ── Health check ──────────────────────────────────────────
+async function checkHealth() {
+  const dot  = document.getElementById('status-dot');
+  const txt  = document.getElementById('status-text');
+  const ver  = document.getElementById('status-ver');
+  try {
+    const r = await fetch(`${API}/health`, { signal: AbortSignal.timeout(4000) });
+    const d = await r.json();
+    dot.className = 'status-dot online';
+    txt.textContent = 'API connected';
+    ver.textContent = `v${d.version}`;
+  } catch {
+    dot.className = 'status-dot offline';
+    txt.textContent = 'API offline';
+    ver.textContent = '';
+  }
+}
+
+// ── API helper ────────────────────────────────────────────
+async function apiFetch(path, opts = {}) {
+  const r = await fetch(API + path, { signal: AbortSignal.timeout(12000), ...opts });
+  if (!r.ok) throw new Error(`${r.status} ${r.statusText}`);
+  return r.json();
+}
+
+// ── OVERVIEW ─────────────────────────────────────────────
+async function loadOverview() {
+  const el = document.getElementById('overview-content');
+  el.innerHTML = '<div class="loading"><span class="spinner"></span>Loading transactions...</div>';
+  let data;
+  try {
+    data = await apiFetch('/transactions/?limit=500');
+    _isDemo = false;
+  } catch {
+    data = makeDemoData();
+    _isDemo = true;
+  }
+  renderOverview(data);
+}
+
+function renderOverview(raw) {
+  const data = raw.map(t => ({
+    ...t,
+    fraud_score: t.fraud_score ?? 0,
+    is_high_risk: t.is_high_risk ?? (t.fraud_score ?? 0) >= _threshold,
+  }));
+
+  const total     = data.length;
+  const flagged   = data.filter(t => t.is_high_risk).length;
+  const volume    = data.reduce((s, t) => s + parseFloat(t.amount || 0), 0);
+  const avgScore  = total ? data.reduce((s, t) => s + (t.fraud_score || 0), 0) / total : 0;
+  const demoNote  = _isDemo ? `<div class="alert alert-info mb16"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.3"/><line x1="7" y1="5" x2="7" y2="9" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="7" cy="3.5" r=".5" fill="currentColor"/></svg>Showing synthetic demo data. API is offline or database is empty.</div>` : '';
+
+  // Group by day for chart
+  const byDay = {};
+  data.forEach(t => {
+    const day = t.date ? new Date(t.date).toLocaleDateString('en-GB', {day:'2-digit',month:'short'}) : 'Unknown';
+    if (!byDay[day]) byDay[day] = { vol: 0, alerts: 0 };
+    byDay[day].vol    += parseFloat(t.amount || 0);
+    byDay[day].alerts += t.is_high_risk ? 1 : 0;
+  });
+  const days       = Object.keys(byDay).slice(-21);
+  const dayVolumes = days.map(d => byDay[d].vol);
+  const dayAlerts  = days.map(d => byDay[d].alerts);
+
+  // Risk distribution
+  const lowCount  = data.filter(t => (t.fraud_score || 0) < 0.3).length;
+  const midCount  = data.filter(t => (t.fraud_score || 0) >= 0.3 && (t.fraud_score || 0) < _threshold).length;
+  const highCount = data.filter(t => (t.fraud_score || 0) >= _threshold).length;
+
+  // Recent rows
+  const recent = data.slice(0, 15);
+  const rows = recent.map(t => `
+    <tr>
+      <td><strong>${esc(t.name || '-')}</strong></td>
+      <td style="color:var(--dim)">${t.date ? fmtD(t.date) : '-'}</td>
+      <td><strong>${fmt(t.amount)}</strong></td>
+      <td>${scoreBar(t.fraud_score || 0)}</td>
+      <td>${riskBadge(t.fraud_score || 0, t.is_high_risk)}</td>
+    </tr>`).join('');
+
+  document.getElementById('overview-content').innerHTML = `
+    ${demoNote}
+    <div class="kpi-row mb20">
+      <div class="kpi">
+        <div class="kpi-label">Total Transactions</div>
+        <div class="kpi-value blue">${total.toLocaleString()}</div>
+        <div class="kpi-sub">In dataset</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Flagged Suspicious</div>
+        <div class="kpi-value red">${flagged}</div>
+        <div class="kpi-sub">At threshold ${_threshold.toFixed(2)}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Volume</div>
+        <div class="kpi-value green">${fmt(volume)}</div>
+        <div class="kpi-sub">All transactions</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Fraud Score</div>
+        <div class="kpi-value amber">${avgScore.toFixed(3)}</div>
+        <div class="kpi-sub">${avgScore < _threshold ? 'Low overall risk' : 'Elevated risk'}</div>
+      </div>
+    </div>
+
+    <div class="grid-2 mb16">
+      <div class="card">
+        <div class="card-title">Daily Transaction Volume</div>
+        <div class="chart-wrap"><canvas id="overview-bar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Risk Distribution</div>
+        <div class="chart-wrap"><canvas id="overview-donut"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="flex-between mb16">
+        <div class="card-title" style="margin-bottom:0;">Recent Transactions</div>
+        <span class="badge ${_isDemo ? 'badge-demo' : 'badge-safe'}">${_isDemo ? 'Demo Data' : 'Live'}</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Merchant</th><th>Date</th><th>Amount</th><th>Fraud Score</th><th>Status</th></tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  // Render charts after DOM is ready
+  requestAnimationFrame(() => {
+    killChart('overview-bar');
+    killChart('overview-donut');
+
+    _charts['overview-bar'] = new Chart(document.getElementById('overview-bar'), {
+      type: 'bar',
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: 'Volume (£)',
+            data: dayVolumes,
+            backgroundColor: 'rgba(59,130,246,.65)',
+            borderRadius: 4,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Fraud Alerts',
+            data: dayAlerts,
+            type: 'line',
+            borderColor: '#ef4444',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            pointRadius: 3,
+            pointBackgroundColor: '#ef4444',
+            yAxisID: 'y2',
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        ...chartBase,
+        scales: {
+          y:  { ...scaleBase.y, ticks: { ...scaleBase.y.ticks, callback: v => '£' + v.toLocaleString() } },
+          y2: { ...scaleBase.y, position: 'right', grid: { display: false }, title: { display: true, text: 'Alerts', color: '#64748b' } },
+          x:  scaleBase.x,
+        },
+      },
+    });
+
+    _charts['overview-donut'] = new Chart(document.getElementById('overview-donut'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+        datasets: [{
+          data: [lowCount, midCount, highCount],
+          backgroundColor: ['rgba(16,185,129,.7)', 'rgba(245,158,11,.7)', 'rgba(239,68,68,.7)'],
+          borderColor: ['#10b981','#f59e0b','#ef4444'],
+          borderWidth: 1,
+          hoverOffset: 6,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        cutout: '65%',
+        ...chartBase,
+      },
+    });
+  });
+}
+
+// ── FRAUD LAB ─────────────────────────────────────────────
+(function initFraudLab() {
+  const dz   = document.getElementById('dropzone');
+  const inp  = document.getElementById('fraud-file');
+  const btn  = document.getElementById('score-btn');
+
+  dz.addEventListener('dragover',  e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f) { inp.files = e.dataTransfer.files; onFileChosen(f); }
+  });
+  inp.addEventListener('change', () => { if (inp.files[0]) onFileChosen(inp.files[0]); });
+
+  function onFileChosen(f) {
+    dz.querySelector('.dropzone-title').textContent = f.name;
+    dz.querySelector('.dropzone-sub').textContent   = (f.size / 1024).toFixed(1) + ' KB, ready to score';
+    btn.disabled = false;
+  }
+})();
+
+async function scoreFile() {
+  const file = document.getElementById('fraud-file').files[0];
+  if (!file) return;
+  const thresh = parseFloat(document.getElementById('fraud-thresh').value);
+  const btn = document.getElementById('score-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Scoring...';
+  document.getElementById('fraud-alert').innerHTML = '';
+  document.getElementById('fraud-results').style.display = 'none';
+  document.getElementById('fraud-summary').style.display = 'none';
+
+  try {
+    const form = new FormData();
+    form.append('file', file);
+    const r = await fetch(`${API}/transactions/upload?threshold=${thresh}`, {
+      method: 'POST', body: form, signal: AbortSignal.timeout(30000),
+    });
+    if (!r.ok) throw new Error(await r.text());
+    const body = await r.json();
+    _fraudData = body.results;
+    renderFraudResults(body);
+  } catch (err) {
+    document.getElementById('fraud-alert').innerHTML =
+      `<div class="alert alert-error">Failed to score file: ${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Run Fraud Scoring';
+  }
+}
+
+function renderFraudResults(body) {
+  const data     = body.results;
+  const flagged  = body.flagged;
+  const total    = body.total;
+  const pct      = total ? ((flagged / total) * 100).toFixed(1) : '0.0';
+  const avgScore = total ? (data.reduce((s, t) => s + (t.fraud_score || 0), 0) / total).toFixed(3) : '0.000';
+
+  document.getElementById('fraud-summary').style.display = 'block';
+  document.getElementById('fraud-kpis').innerHTML = `
+    <div class="kpi" style="padding:14px 16px;">
+      <div class="kpi-label">Total</div>
+      <div class="kpi-value blue" style="font-size:22px">${total}</div>
+    </div>
+    <div class="kpi" style="padding:14px 16px;">
+      <div class="kpi-label">Flagged</div>
+      <div class="kpi-value red" style="font-size:22px">${flagged}</div>
+    </div>
+    <div class="kpi" style="padding:14px 16px;">
+      <div class="kpi-label">Flag Rate</div>
+      <div class="kpi-value amber" style="font-size:22px">${pct}%</div>
+    </div>
+    <div class="kpi" style="padding:14px 16px;">
+      <div class="kpi-label">Avg Score</div>
+      <div class="kpi-value purple" style="font-size:22px">${avgScore}</div>
+    </div>`;
+
+  document.getElementById('fraud-results').style.display = 'block';
+
+  // Score distribution (histogram)
+  const bins = Array(10).fill(0);
+  data.forEach(t => { const i = Math.min(9, Math.floor((t.fraud_score || 0) * 10)); bins[i]++; });
+  const binLabels = ['0.0–0.1','0.1–0.2','0.2–0.3','0.3–0.4','0.4–0.5','0.5–0.6','0.6–0.7','0.7–0.8','0.8–0.9','0.9–1.0'];
+  const binColors = bins.map((_, i) => i >= 5 ? 'rgba(239,68,68,.7)' : 'rgba(59,130,246,.65)');
+
+  killChart('fraud-dist-chart');
+  _charts['fraud-dist-chart'] = new Chart(document.getElementById('fraud-dist-chart'), {
+    type: 'bar',
+    data: { labels: binLabels, datasets: [{ label: 'Count', data: bins, backgroundColor: binColors, borderRadius: 3 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, ...chartBase,
+      scales: { x: scaleBase.x, y: { ...scaleBase.y, beginAtZero: true } },
+      plugins: { ...chartBase.plugins, legend: { display: false } },
+    },
+  });
+
+  // Scatter chart
+  const scatterSafe = data.filter(t => !t.is_high_risk).map(t => ({ x: t.amount, y: t.fraud_score }));
+  const scatterFlag = data.filter(t => t.is_high_risk).map(t => ({ x: t.amount, y: t.fraud_score }));
+  killChart('fraud-scatter-chart');
+  _charts['fraud-scatter-chart'] = new Chart(document.getElementById('fraud-scatter-chart'), {
+    type: 'scatter',
+    data: {
+      datasets: [
+        { label: 'Safe', data: scatterSafe, backgroundColor: 'rgba(59,130,246,.5)', pointRadius: 4 },
+        { label: 'Flagged', data: scatterFlag, backgroundColor: 'rgba(239,68,68,.7)', pointRadius: 5 },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, ...chartBase,
+      scales: {
+        x: { ...scaleBase.x, title: { display: true, text: 'Amount (£)', color: '#64748b' } },
+        y: { ...scaleBase.y, title: { display: true, text: 'Fraud Score', color: '#64748b' }, min: 0, max: 1 },
+      },
+    },
+  });
+
+  // Table
+  const rows = data.map((t, i) => `
+    <tr>
+      <td style="color:var(--dim)">${i + 1}</td>
+      <td><strong>${esc(t.name || '-')}</strong></td>
+      <td style="color:var(--dim)">${t.date ? fmtD(t.date) : '-'}</td>
+      <td><strong>${fmt(t.amount)}</strong></td>
+      <td>${scoreBar(t.fraud_score || 0)}</td>
+      <td>${riskBadge(t.fraud_score || 0, t.is_high_risk)}</td>
+    </tr>`).join('');
+  document.getElementById('fraud-table-body').innerHTML = rows;
+}
+
+function downloadFlagged() {
+  if (!_fraudData) return;
+  const flagged = _fraudData.filter(t => t.is_high_risk);
+  if (!flagged.length) return alert('No flagged transactions to download.');
+  dlCSV(flagged, 'flagged_transactions.csv');
+}
+function downloadAll() {
+  if (!_fraudData) return;
+  dlCSV(_fraudData, 'all_scored_transactions.csv');
+}
+function dlCSV(rows, name) {
+  const keys = Object.keys(rows[0]);
+  const csv  = [keys.join(','), ...rows.map(r => keys.map(k => JSON.stringify(r[k] ?? '')).join(','))].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  a.download = name;
+  a.click();
+}
+
+// ── TRANSACTIONS ──────────────────────────────────────────
+let _allTxns = [];
+
+async function loadTransactions() {
+  const el = document.getElementById('transactions-content');
+  el.innerHTML = '<div class="loading"><span class="spinner"></span>Loading...</div>';
+  try {
+    const data = await apiFetch('/transactions/?limit=500');
+    _allTxns = data;
+    renderTxnTable(_allTxns, el);
+  } catch {
+    el.innerHTML = `<div class="alert alert-warn">Could not reach the backend API. Make sure it is running on port 8000.</div>
+      <div class="empty-state">
+        <div class="empty-title">No data available</div>
+        <div class="empty-desc">Start the FastAPI backend and add transactions via the form above or import a CSV.</div>
+      </div>`;
+  }
+  _initImportDropzone();
+}
+
+function _initImportDropzone() {
+  const dz  = document.getElementById('import-dropzone');
+  const inp = document.getElementById('import-file');
+  if (!dz || dz._dzInit) return;
+  dz._dzInit = true;
+
+  dz.addEventListener('click', () => inp.click());
+  inp.addEventListener('change', () => _onImportFile(inp.files[0]));
+
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    _onImportFile(e.dataTransfer.files[0]);
+  });
+}
+
+function _onImportFile(file) {
+  if (!file) return;
+  const title = document.getElementById('import-dz-title');
+  title.textContent = file.name;
+  document.getElementById('import-btn').disabled = false;
+  document.getElementById('import-btn')._file = file;
+}
+
+function toggleImport() {
+  const panel = document.getElementById('import-panel');
+  const open  = panel.style.display === 'none' || panel.style.display === '';
+  panel.style.display = open ? 'block' : 'none';
+  if (open) {
+    _initImportDropzone();
+    document.getElementById('txn-import-alert').innerHTML = '';
+  }
+}
+
+async function importCSV() {
+  const btn  = document.getElementById('import-btn');
+  const file = btn._file;
+  if (!file) return;
+
+  const alertEl = document.getElementById('txn-import-alert');
+  const origText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:12px;height:12px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:6px;"></span>Importing…';
+
+  try {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('threshold', document.getElementById('threshold-slider')?.value ?? 0.5);
+
+    const res = await fetch(`http://localhost:8000/transactions/import`, {
+      method: 'POST',
+      body: fd,
+      signal: AbortSignal.timeout(30000),
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: res.statusText }));
+      throw new Error(err.detail || res.statusText);
+    }
+
+    const result = await res.json();
+    alertEl.innerHTML = `<div class="alert alert-success" style="margin-bottom:12px;">
+      Imported <strong>${result.imported}</strong> transactions,
+      <strong style="color:var(--danger)">${result.flagged}</strong> flagged as high risk.
+    </div>`;
+
+    document.getElementById('import-panel').style.display = 'none';
+    document.getElementById('import-dz-title').textContent = 'Drop CSV or click to browse';
+    btn._file = null;
+    await loadTransactions();
+  } catch (err) {
+    alertEl.innerHTML = `<div class="alert alert-warn" style="margin-bottom:12px;">Import failed: ${esc(err.message)}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origText;
+  }
+}
+
+async function clearAll() {
+  if (!confirm('Delete ALL stored transactions? This cannot be undone.')) return;
+  try {
+    await apiFetch('/transactions/clear', { method: 'DELETE' });
+    _allTxns = [];
+    document.getElementById('txn-import-alert').innerHTML =
+      `<div class="alert alert-warn" style="margin-bottom:12px;">All transactions cleared.</div>`;
+    renderTxnTable([], document.getElementById('transactions-content'));
+  } catch (err) {
+    alert('Failed to clear: ' + err.message);
+  }
+}
+
+async function deleteTxn(id) {
+  if (!confirm(`Delete transaction #${id}?`)) return;
+  try {
+    await apiFetch(`/transactions/${id}`, { method: 'DELETE' });
+    _allTxns = _allTxns.filter(t => t.id !== id);
+    filterTxnTable();
+  } catch (err) {
+    alert('Failed to delete: ' + err.message);
+  }
+}
+
+function filterTxnTable() {
+  const query   = (document.getElementById('txn-search')?.value || '').toLowerCase();
+  const riskVal = document.getElementById('txn-filter-risk')?.value || '';
+
+  const filtered = _allTxns.filter(t => {
+    const nameMatch = !query || (t.name || '').toLowerCase().includes(query);
+    let riskMatch = true;
+    if (riskVal === 'high')   riskMatch = t.is_high_risk === true || t.risk_level === 'High';
+    if (riskVal === 'review') riskMatch = t.risk_level === 'Medium';
+    if (riskVal === 'safe')   riskMatch = t.is_high_risk === false && t.risk_level === 'Low';
+    return nameMatch && riskMatch;
+  });
+
+  renderTxnTable(filtered, document.getElementById('transactions-content'));
+}
+
+function renderTxnTable(data, el) {
+  if (!data.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="empty-icon"><svg width="22" height="22" viewBox="0 0 22 22" fill="none"><rect x="2" y="5" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="9" x2="20" y2="9" stroke="currentColor" stroke-width="1.5"/></svg></div>
+      <div class="empty-title">No transactions stored yet</div>
+      <div class="empty-desc">Import a CSV above or add individual transactions using the form.</div>
+    </div>`;
+    return;
+  }
+
+  const rows = data.map(t => `
+    <tr>
+      <td style="color:var(--dim)">#${t.id}</td>
+      <td><strong>${esc(t.name || '-')}</strong></td>
+      <td style="color:var(--dim)">${fmtD(t.date)}</td>
+      <td><strong>${fmt(t.amount)}</strong></td>
+      <td><span class="badge badge-${(t.merchant_tier || 'standard').toLowerCase()}" style="text-transform:capitalize">${t.merchant_tier || '-'}</span></td>
+      <td>${t.fraud_score != null ? scoreBar(t.fraud_score) : '<span style="color:var(--dim)">Not scored</span>'}</td>
+      <td>${t.fraud_score != null ? riskBadge(t.fraud_score, t.is_high_risk) : '-'}</td>
+      <td>
+        <button onclick="deleteTxn(${t.id})" title="Delete" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:2px 4px;border-radius:4px;line-height:1;" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--muted)'">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2 3.5h9M5 3.5V2.5h3v1M3.5 3.5l.5 7h5l.5-7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </td>
+    </tr>`).join('');
+
+  el.innerHTML = `
+    <div class="flex-between" style="margin-bottom:12px;">
+      <span style="font-size:13px;color:var(--muted);">${data.length.toLocaleString()} transaction${data.length !== 1 ? 's' : ''}${data.length < _allTxns.length ? ` (filtered from ${_allTxns.length})` : ''}</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Merchant</th><th>Date</th><th>Amount</th><th>Tier</th><th>Fraud Score</th><th>Status</th><th></th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function showAddForm() { document.getElementById('add-form').style.display = 'block'; }
+function hideAddForm() { document.getElementById('add-form').style.display = 'none'; }
+
+async function submitTransaction(e) {
+  e.preventDefault();
+  const payload = {
+    date:          document.getElementById('tx-date').value,
+    amount:        parseFloat(document.getElementById('tx-amount').value),
+    name:          document.getElementById('tx-name').value || null,
+    merchant_tier: document.getElementById('tx-tier').value || null,
+  };
+  try {
+    await apiFetch('/transactions/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    hideAddForm();
+    loadTransactions();
+  } catch (err) {
+    alert('Failed to save transaction: ' + err.message);
+  }
+}
+
+// ── MODEL PERFORMANCE ─────────────────────────────────────
+async function loadModel() {
+  const el = document.getElementById('model-content');
+  el.innerHTML = '<div class="loading"><span class="spinner"></span>Loading metrics...</div>';
+  try {
+    const r = await fetch('model/metrics.json', { signal: AbortSignal.timeout(5000) });
+    if (!r.ok) throw new Error('not found');
+    const m = await r.json();
+    renderModelMetrics(m, el);
+  } catch {
+    el.innerHTML = `
+      <div class="alert alert-info mb20">No metrics file found. Run the training script to generate one:</div>
+      <div class="card" style="max-width:500px;">
+        <div class="card-title">Training Command</div>
+        <pre style="background:rgba(0,0,0,.4);border-radius:8px;padding:14px;font-size:13px;color:#94a3b8;overflow-x:auto;">python model/train_model.py</pre>
+        <p style="font-size:13px;color:var(--muted);margin-top:12px;">This generates <code style="background:var(--glass);padding:1px 5px;border-radius:4px;">model/metrics.json</code> and saves the trained fraud model.</p>
+      </div>`;
+  }
+}
+
+function renderModelMetrics(m, el) {
+  const cm = m.confusion_matrix || [[0,0],[0,0]];
+  const [tn, fp] = cm[0] || [0, 0];
+  const [fn, tp] = cm[1] || [0, 0];
+  el.innerHTML = `
+    <div class="kpi-row mb20">
+      <div class="kpi"><div class="kpi-label">Accuracy</div><div class="kpi-value blue">${((m.accuracy||0)*100).toFixed(1)}%</div><div class="kpi-sub">Overall</div></div>
+      <div class="kpi"><div class="kpi-label">ROC-AUC</div><div class="kpi-value purple">${(m.roc_auc||0).toFixed(3)}</div><div class="kpi-sub">Area under curve</div></div>
+      <div class="kpi"><div class="kpi-label">Fraud F1</div><div class="kpi-value red">${(m.fraud_f1||0).toFixed(3)}</div><div class="kpi-sub">Fraud class</div></div>
+      <div class="kpi"><div class="kpi-label">Legit F1</div><div class="kpi-value green">${(m.legit_f1||0).toFixed(3)}</div><div class="kpi-sub">Legit class</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Detailed Breakdown</div>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px;">Fraud Class</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr><td>Precision</td><td><strong>${(m.fraud_precision||0).toFixed(3)}</strong></td></tr>
+                  <tr><td>Recall</td><td><strong>${(m.fraud_recall||0).toFixed(3)}</strong></td></tr>
+                  <tr><td>F1 Score</td><td><strong>${(m.fraud_f1||0).toFixed(3)}</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:10px;text-transform:uppercase;letter-spacing:.8px;">Legit Class</div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+                <tbody>
+                  <tr><td>Precision</td><td><strong>${(m.legit_precision||0).toFixed(3)}</strong></td></tr>
+                  <tr><td>Recall</td><td><strong>${(m.legit_recall||0).toFixed(3)}</strong></td></tr>
+                  <tr><td>F1 Score</td><td><strong>${(m.legit_f1||0).toFixed(3)}</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--dim);margin-top:14px;">
+          Trained on ${m.n_train||'?'} samples &nbsp;·&nbsp; Tested on ${m.n_test||'?'} samples &nbsp;·&nbsp; ${m.trained_at||''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Confusion Matrix</div>
+        <div class="confusion-matrix">
+          <div><div class="cm-cell cm-tn">${tn}</div><div class="cm-label">True Negative</div></div>
+          <div><div class="cm-cell cm-fp">${fp}</div><div class="cm-label">False Positive</div></div>
+          <div><div class="cm-cell cm-fn">${fn}</div><div class="cm-label">False Negative</div></div>
+          <div><div class="cm-cell cm-tp">${tp}</div><div class="cm-label">True Positive</div></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── SENTIMENT ANALYSIS ────────────────────────────────────
+async function runSentiment() {
+  const text = document.getElementById('sentiment-input').value.trim();
+  const alertEl = document.getElementById('sent-alert');
+  const resultEl = document.getElementById('sent-result-area');
+  alertEl.innerHTML = '';
+  if (!text) { alertEl.innerHTML = '<div class="alert alert-warn" style="margin-top:12px;">Please enter some text first.</div>'; return; }
+
+  const btn = document.getElementById('sent-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:14px;height:14px;border-width:2px;"></span> Analysing...';
+  resultEl.innerHTML = '<div class="loading"><span class="spinner"></span>Running NLP model...</div>';
+
+  try {
+    const r = await apiFetch('/sentiment/analyse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+    renderSentimentResult(r, resultEl);
+  } catch (err) {
+    resultEl.innerHTML = `<div class="alert alert-error">Could not reach sentiment endpoint. Make sure the backend is running.<br><small style="opacity:.7">${esc(err.message)}</small></div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Analyse Sentiment';
+  }
+}
+
+function renderSentimentResult(r, el) {
+  const label   = r.label || 'neutral';
+  const conf    = r.confidence || 0;
+  const roi     = r.roi || 0;
+  const roiSign = roi >= 0 ? '+' : '';
+  const roiCol  = roi >= 0 ? 'var(--green)' : 'var(--red)';
+  const labelCol = { positive: 'var(--green)', negative: 'var(--red)', neutral: 'var(--blue)' }[label] || 'var(--blue)';
+  const confBarW = Math.min(100, conf);
+
+  el.innerHTML = `
+    <div class="sentiment-result ${label}">
+      <div class="sent-label" style="color:${labelCol}">${label}</div>
+      <div class="sent-conf">Confidence: ${conf}%</div>
+      <div style="height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin-bottom:16px;">
+        <div style="height:100%;width:${confBarW}%;background:${labelCol};border-radius:3px;transition:width .6s;"></div>
+      </div>
+      <div class="sent-roi">
+        Simulated ROI Adjustment:
+        <strong style="color:${roiCol}">${roiSign}${roi.toFixed(2)}%</strong>
+      </div>
+      <div class="sent-meta">
+        <strong>Input:</strong> "${esc(r.input_text.slice(0, 200))}${r.input_text.length > 200 ? '…' : ''}"<br>
+        <small>ROI figure is a demonstration only and does not constitute financial advice.</small>
+      </div>
+    </div>`;
+}
+
+function fillSampleText() {
+  document.getElementById('sentiment-input').value =
+    'Apple reports record quarterly earnings driven by strong iPhone sales, services growth, and expansion into emerging markets. Revenue beats analyst expectations by 12%, with operating margins at an all-time high.';
+}
+
+// ── Init ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  checkHealth();
+  loadOverview();
+
+  // Show sidebar toggle on mobile
+  if (window.innerWidth <= 900) {
+    document.getElementById('sidebar-toggle').style.display = 'inline-flex';
+  }
+
+  // Set default datetime for add form
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  document.getElementById('tx-date').value = now.toISOString().slice(0, 16);
+});
+</script>
+</body>
+</html>
