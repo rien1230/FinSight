@@ -39,7 +39,7 @@ The platform supports users through the full learning journey:
 - Filter by course language.
 - Course cards display duration, language, descriptions, and learning actions.
 
-![Course discovery](assets/readme/course-discovery.png)
+
 
 ### Dashboard and progress tracking
 - Personalised dashboard showing completed courses, courses in progress, and current streak.
@@ -47,7 +47,14 @@ The platform supports users through the full learning journey:
 - Course start time, completion time, duration, and read count are recorded.
 - Users can pause and resume learning to maintain accurate time tracking.
 
-![Progress tracker](assets/readme/progress-tracker.png)
+<img width="468" height="199" alt="image" src="https://github.com/user-attachments/assets/4a942f81-b808-4532-b428-7d3a3726a70c" />
+
+<img width="468" height="156" alt="image" src="https://github.com/user-attachments/assets/32296eb2-a109-4847-8a07-678521338dea" />
+
+<img width="468" height="233" alt="image" src="https://github.com/user-attachments/assets/c8dfe251-0b5d-4be2-8e40-3334d846ba93" />
+
+
+
 
 ### Gamification
 - XP rewards for starting and completing courses.
@@ -55,7 +62,8 @@ The platform supports users through the full learning journey:
 - Badges for learning milestones and social engagement.
 - Achievement cards and treasure-map style progress feedback.
 
-![Badges](assets/readme/badges.png)
+<img width="468" height="213" alt="image" src="https://github.com/user-attachments/assets/9d6386c3-3abd-4fd3-a782-4b447fc5bcf6" />
+
 
 ### Friends and leaderboards
 - Send, accept, decline, and remove friend requests.
@@ -63,9 +71,15 @@ The platform supports users through the full learning journey:
 - Compare progress using friend leaderboard XP bars.
 - Global leaderboard ranks users by XP.
 
-![Friends dashboard](assets/readme/friends-dashboard.png)
 
-![Global leaderboard](assets/readme/global-leaderboard.png)
+<img width="468" height="308" alt="image" src="https://github.com/user-attachments/assets/2ee2f933-b730-46c9-8299-90bba8244ad8" />
+
+<img width="468" height="278" alt="image" src="https://github.com/user-attachments/assets/8b69f449-2cf7-43ea-a590-3f00acb03e0d" />
+
+<img width="468" height="372" alt="image" src="https://github.com/user-attachments/assets/52d3440e-0e99-4553-8fbc-9570386eefb1" />
+
+<img width="468" height="264" alt="image" src="https://github.com/user-attachments/assets/7571c4f0-6f15-40d6-ab80-87dd1a99c5da" />
+
 
 ### Reviews
 - Submit reviews for courses.
@@ -73,7 +87,8 @@ The platform supports users through the full learning journey:
 - Validation for empty reviews.
 - Review display section for user feedback.
 
-![Course reviews](assets/readme/course-reviews.png)
+<img width="462" height="213" alt="image" src="https://github.com/user-attachments/assets/91e22976-1683-4382-8faf-071f69284a33" />
+
 
 ---
 
@@ -141,7 +156,8 @@ sequenceDiagram
 
 This project was delivered using Scrum-style teamwork with issue tracking, sprint backlogs, prioritisation and review stages. The team used GitLab boards to move work through development, testing, review and completion.
 
-![GitLab board](assets/readme/gitlab-board.png)
+<img width="1470" height="263" alt="Screenshot 2026-05-27 at 12 45 50" src="https://github.com/user-attachments/assets/b7177ea3-e758-49ad-b8b7-fa334599ef1b" />
+
 
 ### My contribution
 
@@ -172,7 +188,8 @@ Testing covered:
 - Review submission validation.
 - Error handling for invalid user actions.
 
-![Testing evidence](assets/readme/testing-evidence.png)
+<img width="935" height="688" alt="Screenshot 2026-05-27 at 12 44 05" src="https://github.com/user-attachments/assets/0c46c06f-47bd-47c8-aeca-fde7ffe035c5" /><img width="1470" height="259" alt="Screenshot 2026-05-27 at 12 45 08" src="https://github.com/user-attachments/assets/2e27cea4-66b5-4e3b-9ee5-f15ca903038a" />
+
 
 Example test areas:
 
@@ -267,11 +284,6 @@ If continued beyond the coursework version, the next improvements would be:
 - Add analytics for completion rates, streak retention and course popularity.
 - Add CI/CD checks for build, test and deployment quality.
 
----
-
-## Academic and privacy note
-
-This was a university group project. If this repository is made public, remove any private coursework material, student numbers, secrets, `.env` files, API keys, internal reports, or personal details before publishing.
 
 ---
 
